@@ -74,6 +74,25 @@ export const useAuth = () => {
     }
   };
 
+  const loginWithGoogle = async () => {
+    loading.value = true;
+    error.value = '';
+    try {
+      const { error: err } = await $supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: window.location.origin,
+        }
+      });
+      if (err) throw err;
+    } catch (err: any) {
+      error.value = err.message || 'Google login failed';
+      return { success: false, error: err.message };
+    } finally {
+      loading.value = false;
+    }
+  };
+
   const logout = async () => {
     loading.value = true;
     try {
@@ -92,6 +111,7 @@ export const useAuth = () => {
     error,
     initAuth,
     login,
+    loginWithGoogle,
     register,
     logout
   };

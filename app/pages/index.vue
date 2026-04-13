@@ -88,12 +88,17 @@
         image="https://images.unsplash.com/photo-1550745165-9bc0b252726f?q=80&w=2070&auto=format&fit=crop"
         compact
         bordered
-        class="md:col-span-2"
       >
         <p class="pt-2">Cards are highly flexible containers. Built with slots for images, titles, body, and actions. Excellent for portfolios, dashboards, or feeds.</p>
         <template #actions>
           <UiAppButton variant="primary">Read More</UiAppButton>
         </template>
+      </UiAppCard>
+
+      <!-- Image Upload Tool -->
+      <UiAppCard title="Storage Uploader" bordered>
+        <p class="text-sm opacity-80 mb-4">Direct integration with Supabase Storage via `useStorage.ts`</p>
+        <UiAppImageUpload bucket="public-images" aspectRatio="square" />
       </UiAppCard>
     </div>
 
