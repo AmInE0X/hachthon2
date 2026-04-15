@@ -1,73 +1,126 @@
 <template>
-  <div class="p-6">
-    <div class="flex justify-between items-center mb-6">
+  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+    <!-- Top Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
-        <h1 class="text-3xl font-bold">Faculty Roster</h1>
-        <p class="text-base-content/60">Manage professors, capacities, and unavailability.</p>
+        <h1 class="text-4xl font-black text-slate-900 tracking-tight">Faculty Roster</h1>
+        <p class="text-sm text-slate-500 mt-1">Manage professor workloads, departmental assignments, and constraints.</p>
       </div>
-      <button class="btn btn-secondary">+ Add Faculty</button>
+      <div class="flex items-center gap-3">
+        <button @click="navigateTo('/data')" class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-md rounded-lg font-bold">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+          Manage Faculty
+        </button>
+      </div>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <!-- Mock cards for demonstration -->
-      <div class="card bg-base-100 shadow-xl border border-base-200">
-        <div class="card-body p-5">
-          <div class="flex items-center gap-4 border-b border-base-200 pb-4 mb-4">
-            <div class="avatar placeholder">
-              <div class="bg-neutral text-neutral-content rounded-full w-12">
-                <span>SH</span>
-              </div>
-            </div>
-            <div>
-              <h2 class="card-title text-lg">Dr. Sarah Higgins</h2>
-              <p class="text-xs text-base-content/60">Computer Science</p>
-            </div>
-          </div>
-          
-          <div class="space-y-2 mb-4">
-            <div class="flex justify-between text-sm">
-              <span class="text-base-content/70">Assigned Load</span>
-              <span class="font-bold text-accent">18h / 20h</span>
-            </div>
-            <progress class="progress progress-accent w-full" value="18" max="20"></progress>
-          </div>
-
-          <div>
-            <h3 class="text-xs font-bold uppercase text-base-content/50 mb-2">Unavailable Rules</h3>
-            <div class="flex gap-2 text-xs flex-wrap">
-              <span class="badge badge-soft badge-error">Mon 08:00 - 11:00</span>
-              <span class="badge badge-soft badge-error">Wed 15:00 - 18:00</span>
-            </div>
-          </div>
-        </div>
+    <!-- Filters Section -->
+    <div class="flex flex-wrap gap-4 items-center">
+      <!-- Search -->
+      <div class="relative flex-1 max-w-sm">
+        <input 
+          v-model="searchQuery"
+          type="text" 
+          placeholder="Search professors by name..." 
+          class="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900"
+        >
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </div>
 
-       <div class="card bg-base-100 shadow-xl border border-base-200">
-        <div class="card-body p-5">
-          <div class="flex items-center gap-4 border-b border-base-200 pb-4 mb-4">
-            <div class="avatar placeholder disabled">
-              <div class="bg-warning/20 text-warning rounded-full w-12 ring ring-warning ring-offset-2 ring-offset-base-100">
-                <span>AM</span>
+      <!-- Department Filter -->
+      <select v-model="selectedDept" class="px-4 py-2.5 bg-white border border-slate-200 rounded-xl font-bold text-slate-900 text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
+        <option value="">All Departments</option>
+        <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
+      </select>
+    </div>
+
+    <!-- Loading State -->
+    <div v-if="loading" class="flex flex-col items-center justify-center py-40">
+        <span class="loading loading-spinner loading-lg text-indigo-600 mb-4"></span>
+        <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Synchronizing Faculty Directory...</p>
+    </div>
+
+    <!-- Empty State -->
+    <div v-else-if="filteredTeachers.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 opacity-10 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
+        <p class="font-bold uppercase tracking-widest text-sm">No faculty members matched your criteria</p>
+    </div>
+
+    <!-- Faculty Grid -->
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div v-for="teacher in filteredTeachers" :key="teacher.id" class="group bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all overflow-hidden flex flex-col">
+        <div class="p-6 flex-1">
+          <!-- Card Header -->
+          <div class="flex items-start justify-between mb-6">
+            <div class="flex items-center gap-4">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600 font-black text-xl shadow-inner group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+                {{ getInitials(teacher.full_name) }}
+              </div>
+              <div>
+                <h2 class="text-lg font-black text-slate-800 tracking-tight leading-tight">{{ teacher.full_name }}</h2>
+                <div class="flex items-center gap-1.5 mt-1">
+                   <div class="w-1.5 h-1.5 rounded-full bg-indigo-400"></div>
+                   <p class="text-[0.65rem] font-black text-slate-400 uppercase tracking-wider">{{ teacher.departments?.name || 'Unassigned' }}</p>
+                </div>
               </div>
             </div>
-            <div>
-              <h2 class="card-title text-lg">Prof. Aris Miller</h2>
-              <p class="text-xs text-base-content/60">Mathematics</p>
-            </div>
-          </div>
-          
-          <div class="space-y-2 mb-4">
-            <div class="flex justify-between text-sm">
-              <span class="text-base-content/70">Assigned Load</span>
-              <span class="font-bold text-error">22h / 20h (Over)</span>
-            </div>
-            <progress class="progress progress-error w-full" value="22" max="20"></progress>
+            <button class="p-2 text-slate-300 hover:text-indigo-600 transition-colors">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="1"/><circle cx="12" cy="5" r="1"/><circle cx="12" cy="19" r="1"/></svg>
+            </button>
           </div>
 
-          <div>
-            <h3 class="text-xs font-bold uppercase text-base-content/50 mb-2">Unavailable Rules</h3>
-            <div class="text-xs text-base-content/50 italic">No constraints applied.</div>
+          <!-- Workload Stats -->
+          <div class="space-y-4 mb-6">
+            <div class="flex justify-between items-end">
+              <div>
+                <p class="text-[0.6rem] font-black text-slate-400 uppercase tracking-wider mb-1">Assigned Workload</p>
+                <div class="flex items-baseline gap-1">
+                  <span class="text-xl font-black" :class="getLoadColor(teacher)">{{ calculateHours(teacher) }}h</span>
+                  <span class="text-[0.6rem] font-bold text-slate-400 tracking-wider">/ {{ teacher.max_hours_per_week }}h limit</span>
+                </div>
+              </div>
+              <span v-if="calculateHours(teacher) > teacher.max_hours_per_week" class="text-[0.55rem] font-black bg-red-50 text-red-600 px-2 py-0.5 rounded uppercase tracking-widest border border-red-100 animate-pulse">OVERLOAD</span>
+              <span v-else class="text-[0.55rem] font-black bg-emerald-50 text-emerald-600 px-2 py-0.5 rounded uppercase tracking-widest border border-emerald-100">HEALTHY</span>
+            </div>
+            <div class="h-2 w-full bg-slate-50 border border-slate-100 rounded-full overflow-hidden shadow-inner">
+               <div 
+                 class="h-full transition-all duration-1000" 
+                 :class="getLoadBg(teacher)"
+                 :style="{ width: `${Math.min((calculateHours(teacher) / teacher.max_hours_per_week) * 100, 100)}%` }"
+               ></div>
+            </div>
           </div>
+
+          <!-- Unavailability Tags -->
+          <div>
+            <h3 class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+              Unavailable Rules
+            </h3>
+            <div v-if="getUnavailableSlots(teacher.id).length > 0" class="flex gap-2 flex-wrap">
+              <span 
+                v-for="rule in getUnavailableSlots(teacher.id)" 
+                :key="rule.id" 
+                class="px-2 py-1 bg-slate-50 border border-slate-100 text-slate-500 rounded text-[0.6rem] font-black uppercase tracking-wider"
+              >
+                {{ rule.day.substring(0,3) }} (Slot {{ rule.slot_index + 1 }})
+              </span>
+            </div>
+            <div v-else class="text-[0.65rem] text-slate-400 font-bold italic">No active constraints applied.</div>
+          </div>
+        </div>
+
+        <!-- Footer Actions -->
+        <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-between items-center opacity-0 group-hover:opacity-100 transition-opacity">
+           <button class="text-xs font-black text-indigo-600 hover:text-indigo-800 tracking-widest uppercase">View Schedule</button>
+           <div class="flex gap-2">
+              <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-slate-400 flex items-center justify-center hover:bg-slate-100 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+              </button>
+              <button class="w-8 h-8 rounded-lg bg-white border border-slate-200 text-red-300 flex items-center justify-center hover:bg-red-50 hover:text-red-600 transition-all">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+              </button>
+           </div>
         </div>
       </div>
     </div>
@@ -75,10 +128,95 @@
 </template>
 
 <script setup lang="ts">
-import { definePageMeta } from '#imports'
+import { ref, onMounted, computed } from 'vue'
+import { definePageMeta, useSupabaseClient, navigateTo } from '#imports'
 
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth'
 })
+
+const supabase = useSupabaseClient()
+const loading = ref(true)
+const teachers = ref<any[]>([])
+const departments = ref<any[]>([])
+const unavailability = ref<any[]>([])
+const sessionCounts = ref<Record<string, number>>({})
+
+// Filter State
+const searchQuery = ref('')
+const selectedDept = ref('')
+
+async function fetchData() {
+  loading.value = true
+  try {
+    const [tRes, dRes, uRes, sRes] = await Promise.all([
+      (supabase.from('teachers') as any).select('*, departments(name)').order('full_name'),
+      (supabase.from('departments') as any).select('*').order('name'),
+      (supabase.from('teacher_unavailability') as any).select('*'),
+      (supabase.from('sessions') as any).select('teacher_id')
+    ])
+
+    if (tRes.data) teachers.value = tRes.data
+    if (dRes.data) departments.value = dRes.data
+    if (uRes.data) unavailability.value = uRes.data
+
+    // Group sessions by teacher for load calculation
+    if (sRes.data) {
+      const counts: Record<string, number> = {}
+      sRes.data.forEach((s: any) => {
+        if (!s.teacher_id) return
+        counts[s.teacher_id] = (counts[s.teacher_id] || 0) + 1
+      })
+      sessionCounts.value = counts
+    }
+  } catch (e) {
+    console.error('Fetch error:', e)
+  } finally {
+    loading.value = false
+  }
+}
+
+const filteredTeachers = computed(() => {
+  return teachers.value.filter(t => {
+    const matchesSearch = !searchQuery.value || t.full_name.toLowerCase().includes(searchQuery.value.toLowerCase())
+    const matchesDept = !selectedDept.value || t.department_id === selectedDept.value
+    return matchesSearch && matchesDept
+  })
+})
+
+const getInitials = (name: string) => {
+  return name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()
+}
+
+const calculateHours = (teacher: any) => {
+  const count = sessionCounts.value[teacher.id] || 0
+  return count * 1.5 // 1.5h per slot
+}
+
+const getLoadColor = (teacher: any) => {
+  const hours = calculateHours(teacher)
+  if (hours > teacher.max_hours_per_week) return 'text-red-600'
+  if (hours > teacher.max_hours_per_week * 0.8) return 'text-amber-600'
+  return 'text-indigo-600'
+}
+
+const getLoadBg = (teacher: any) => {
+  const hours = calculateHours(teacher)
+  if (hours > teacher.max_hours_per_week) return 'bg-red-500 shadow-[0_0_10px_rgba(239,68,68,0.5)]'
+  if (hours > teacher.max_hours_per_week * 0.8) return 'bg-amber-400'
+  return 'bg-indigo-600 shadow-[0_0_10px_rgba(79,70,229,0.3)]'
+}
+
+const getUnavailableSlots = (teacherId: string) => {
+  return unavailability.value.filter(u => u.teacher_id === teacherId)
+}
+
+onMounted(() => {
+  fetchData()
+})
 </script>
+
+<style scoped>
+/* Optional micro-animations for progress bars and hover effects */
+</style>
