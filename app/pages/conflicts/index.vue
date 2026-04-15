@@ -1,21 +1,21 @@
 <template>
-  <div class="min-h-screen bg-[#F8FAFC] text-slate-800 font-sans pb-12">
-    <header class="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
+  <div class="min-h-screen bg-[#f8fafc] dark:bg-slate-950 dark:bg-slate-950 text-slate-800 dark:text-white dark:text-white font-sans pb-12">
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 dark:border-slate-700 px-6 py-4 flex items-center justify-between sticky top-0 z-50">
       <div class="flex items-center gap-4">
-        <button @click="navigateTo('/timetable/view?id=' + scheduleId)" class="p-2 hover:bg-slate-100 rounded-xl transition-colors">
+        <button @click="navigateTo('/timetable/view?id=' + scheduleId)" class="p-2 hover:bg-slate-100 dark:bg-slate-800 rounded-xl transition-colors">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
         </button>
         <div class="relative w-96">
           <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
           </svg>
-          <input v-model="searchQuery" type="text" placeholder="Search conflicts or sessions..." class="w-full bg-slate-100 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
+          <input v-model="searchQuery" type="text" placeholder="Search conflicts or sessions..." class="w-full bg-slate-100 dark:bg-slate-800 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/50" />
         </div>
       </div>
-      <div class="flex items-center gap-4 text-slate-500">
+      <div class="flex items-center gap-4 text-slate-500 dark:text-slate-400 dark:text-slate-400">
         <div class="flex flex-col items-end mr-2">
             <span class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest">Active Schedule</span>
-            <span class="text-xs font-bold text-slate-800">{{ timetableStore.currentSchedule?.name || 'Selection Required' }}</span>
+            <span class="text-xs font-bold text-slate-800 dark:text-white dark:text-white">{{ timetableStore.currentSchedule?.name || 'Selection Required' }}</span>
         </div>
         <div class="w-8 h-8 rounded-full bg-indigo-600 flex items-center justify-center text-white font-black text-xs">
           AD
@@ -48,7 +48,7 @@
         </div>
         
         <div class="bg-emerald-50/50 rounded-xl p-5 flex items-center gap-4 border border-emerald-100 border-l-4 border-l-emerald-500 shadow-sm">
-          <div class="bg-emerald-500 text-white rounded-full p-2.5">
+          <div class="bg-emerald-50 dark:bg-slate-8000 text-white rounded-full p-2.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
           </div>
           <div>
@@ -59,14 +59,14 @@
       </div>
 
       <!-- Navigation Tabs -->
-      <div class="flex items-center justify-between border-b border-slate-200 pb-2 mt-2">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700 dark:border-slate-700 pb-2 mt-2">
         <div class="flex gap-8 text-sm font-bold">
           <button 
             v-for="tab in ['all', 'error', 'warning', 'resolved']" 
             :key="tab"
             @click="activeTab = tab"
             class="pb-2 transition-all"
-            :class="activeTab === tab ? 'text-indigo-600 border-b-2 border-indigo-600 -mb-[9px]' : 'text-slate-400 hover:text-slate-600'"
+            :class="activeTab === tab ? 'text-indigo-600 border-b-2 border-indigo-600 -mb-[9px]' : 'text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:text-slate-300'"
           >
             {{ tab.charAt(0).toUpperCase() + tab.slice(1) }}
           </button>
@@ -78,17 +78,17 @@
 
       <!-- Main Conflict Feed -->
       <div class="space-y-6 mt-2 min-h-[400px]">
-        <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm">
+        <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm">
             <span class="loading loading-ring loading-lg text-indigo-600 mb-4"></span>
             <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Parsing Scheduling Neural Network...</p>
         </div>
 
-        <div v-else-if="filteredConflicts.length === 0" class="flex flex-col items-center justify-center py-20 bg-white rounded-3xl border border-slate-100 shadow-sm text-slate-400">
+        <div v-else-if="filteredConflicts.length === 0" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm text-slate-400">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 opacity-10 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <p class="font-bold uppercase tracking-widest text-sm">System Healthy. No Conflicts found.</p>
         </div>
 
-        <div v-for="conflict in filteredConflicts" :key="conflict.id" class="bg-white rounded-2xl shadow-sm border border-slate-100 flex p-6 relative overflow-hidden group">
+        <div v-for="conflict in filteredConflicts" :key="conflict.id" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex p-6 relative overflow-hidden group">
           <div class="absolute left-0 top-0 w-1.5 h-full transition-all" :class="conflict.severity === 'error' ? 'bg-red-600' : 'bg-amber-500'"></div>
           
           <div class="w-12 shrink-0 pt-1 flex justify-center">
@@ -99,24 +99,24 @@
           
           <div class="flex-grow">
             <div class="flex items-center gap-3 mb-1">
-              <span class="text-[0.65rem] font-black px-2 py-0.5 rounded tracking-wider uppercase" :class="conflict.severity === 'error' ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'">
+              <span class="text-[0.65rem] font-black px-2 py-0.5 rounded tracking-wider uppercase" :class="conflict.severity === 'error' ? 'bg-red-50 dark:bg-slate-800 text-red-600' : 'bg-amber-50 text-amber-600'">
                 {{ conflict.severity }}
               </span>
               <span class="text-[0.6rem] font-black tracking-widest text-slate-400 opacity-60">#{{ conflict.conflict_code }}</span>
             </div>
-            <h2 class="text-xl font-black text-slate-800 mb-2 truncate max-w-[500px]">{{ conflict.description }}</h2>
+            <h2 class="text-xl font-black text-slate-800 dark:text-white dark:text-white mb-2 truncate max-w-[500px]">{{ conflict.description }}</h2>
             
-            <p class="text-sm text-slate-500 mb-6 font-medium leading-relaxed">
+            <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mb-6 font-medium leading-relaxed">
               Detection reveals an internal scheduling overlap affecting the following entities.
             </p>
             
             <!-- Involved Sessions -->
             <div class="flex flex-wrap gap-4 mb-2">
-              <div v-for="sid in conflict.session_ids" :key="sid" class="flex items-center gap-3 border border-slate-100 bg-slate-50 rounded-xl py-3 px-4 min-w-[280px] shadow-sm">
+              <div v-for="sid in conflict.session_ids" :key="sid" class="flex items-center gap-3 border border-slate-100 dark:border-slate-800 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-xl py-3 px-4 min-w-[280px] shadow-sm">
                 <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg font-black text-xs">{{ sid.substring(0, 2).toUpperCase() }}</div>
                 <div>
                    <div class="text-[0.65rem] font-black text-indigo-600 tracking-wider mb-0.5 uppercase">{{ getSession(sid)?.course?.code }}: {{ getSession(sid)?.course?.name }}</div>
-                   <div class="text-[0.65rem] text-slate-500 font-bold uppercase tracking-widest">
+                   <div class="text-[0.65rem] text-slate-500 dark:text-slate-400 dark:text-slate-400 font-bold uppercase tracking-widest">
                       {{ getSession(sid)?.teacher?.full_name }} • {{ getSession(sid)?.timeslot?.day }} {{ getSession(sid)?.timeslot?.start_time?.substring(0, 5) }}
                    </div>
                 </div>
@@ -130,14 +130,14 @@
               </h3>
               
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div v-for="(sol, idx) in aiSolutions[conflict.id]" :key="idx" class="bg-white border border-slate-100 rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                <div v-for="(sol, idx) in aiSolutions[conflict.id]" :key="idx" class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
                   <div>
                     <div class="flex justify-between items-center mb-3">
-                      <span class="text-emerald-700 bg-emerald-50 text-[10px] font-black px-2 py-1 rounded tracking-widest uppercase">{{ idx === 0 ? 'Optimal' : 'Alternative' }}</span>
+                      <span class="text-emerald-700 bg-emerald-50 dark:bg-slate-800 text-[10px] font-black px-2 py-1 rounded tracking-widest uppercase">{{ idx === 0 ? 'Optimal' : 'Alternative' }}</span>
                       <span class="text-slate-400 text-[0.65rem] font-black uppercase tracking-widest">{{ sol.confidence }}% Fit</span>
                     </div>
-                    <h4 class="font-black text-sm text-slate-800 mb-1 uppercase">{{ sol.title }}</h4>
-                    <p class="text-xs text-slate-500 leading-relaxed font-medium">{{ sol.description }}</p>
+                    <h4 class="font-black text-sm text-slate-800 dark:text-white dark:text-white mb-1 uppercase">{{ sol.title }}</h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-400 leading-relaxed font-medium">{{ sol.description }}</p>
                   </div>
                   <button @click="applySolution(conflict.id, sol)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-[0.7rem] font-black mt-5 transition shadow-indigo-100 shadow-lg tracking-widest uppercase">
                     Apply Fix
@@ -157,10 +157,10 @@
               <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" /></svg>
               {{ loadingAi === conflict.id ? 'SYNCING...' : 'AI SUGGEST FIX' }}
             </button>
-            <button @click="navigateTo('/timetable/view?id=' + scheduleId)" class="w-full bg-slate-50 hover:bg-slate-100 text-slate-600 rounded-xl py-3 px-4 text-xs font-black transition tracking-widest uppercase text-[0.65rem]">
+            <button @click="navigateTo('/timetable/view?id=' + scheduleId)" class="w-full bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 hover:bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 dark:text-slate-300 rounded-xl py-3 px-4 text-xs font-black transition tracking-widest uppercase text-[0.65rem]">
               View in Grid
             </button>
-            <button @click="resolveManually(conflict.id)" class="w-full bg-transparent text-slate-400 hover:text-slate-600 py-2 text-[0.6rem] font-black tracking-widest uppercase mt-auto">
+            <button @click="resolveManually(conflict.id)" class="w-full bg-transparent text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:text-slate-300 py-2 text-[0.6rem] font-black tracking-widest uppercase mt-auto">
                Mark as resolved
             </button>
           </div>
@@ -173,9 +173,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute, navigateTo } from '#imports'
-import { useConflictsStore } from '~/stores/conflicts'
-import { useTimetableStore } from '~/stores/timetable'
+import { useRoute, navigateTo, useSupabaseClient } from '#imports'
 
 definePageMeta({
   layout: 'dashboard',

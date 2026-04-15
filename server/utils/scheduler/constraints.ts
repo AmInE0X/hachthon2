@@ -52,7 +52,7 @@ export function checkConsecutiveLimit(sessions: Session[], teacherId: string, ta
   const daySessions = sessions
     .filter(s => s.teacher_id === teacherId)
     .map(s => timeslots.find(t => t.id === s.timeslot_id))
-    .filter(ts => ts?.day === targetTimeslot.day) as Timeslot[]
+    .filter((ts): ts is Timeslot => !!ts && ts.day === targetTimeslot.day)
   
   const slotIndices = daySessions.map(ts => ts.slot_index)
   slotIndices.push(targetTimeslot.slot_index)
@@ -61,7 +61,10 @@ export function checkConsecutiveLimit(sessions: Session[], teacherId: string, ta
   // Check for 4 consecutive indices
   let consecutiveCount = 1
   for (let i = 0; i < slotIndices.length - 1; i++) {
-    if (slotIndices[i+1] - slotIndices[i] === 1) {
+    const current = slotIndices[i]
+    const next = slotIndices[i + 1]
+    
+    if (current !== undefined && next !== undefined && next - current === 1) {
       consecutiveCount++
       if (consecutiveCount >= 4) return true
     } else {

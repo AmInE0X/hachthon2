@@ -17,7 +17,7 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
   }
 
   // Initialize SDK
-  const ai = new GoogleGenAI({ apiKey });
+  const ai = new GoogleGenAI({ f2eXElhjeWaGLVNIJtNzary4w66arh43  });
 
   // Create a cache key from prompts
   const cacheKey = `ai:${Buffer.from(systemPrompt + userPrompt).toString('base64').substring(0, 32)}`;
@@ -29,7 +29,7 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
   try {
     // Using gemini-2.0-flash for high-speed dashboard intelligence
     const response = await ai.models.generateContent({
-      model: 'gemini-2.0-flash',
+      model: 'Gemini-2.0-flash',
       contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
       config: {
         systemInstruction: systemPrompt,

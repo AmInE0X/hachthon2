@@ -1,47 +1,11 @@
 <template>
-  <div class="min-h-screen w-full flex font-sans overflow-hidden bg-white">
+  <div class="min-h-screen w-full flex font-sans overflow-hidden bg-white dark:bg-slate-900">
     <UiAppToast />
+ 
 
-    <!-- Left: Branding & Visuals (Neural Side) -->
-    <div class="hidden lg:flex w-1/2 bg-[#0F172A] relative overflow-hidden flex-col justify-between p-16">
-        <!-- Background Decoration -->
-        <div class="absolute top-0 right-0 w-full h-full bg-gradient-to-br from-indigo-500/10 via-transparent to-transparent"></div>
-        <div class="absolute -bottom-32 -left-32 w-96 h-96 bg-indigo-600/20 rounded-full blur-[120px]"></div>
-        
-        <div class="relative z-10">
-            <div class="flex items-center gap-3">
-                <div class="w-10 h-10 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-xl shadow-indigo-500/20 font-black">
-                    CG
-                </div>
-                <span class="text-xl font-black text-white tracking-[0.2em] uppercase">ChronoGrid</span>
-            </div>
-        </div>
-
-        <div class="relative z-10 max-w-md">
-            <h2 class="text-5xl font-black text-white leading-tight mb-6">
-                Optimizing the <br/> <span class="text-indigo-500">Academic Grid.</span>
-            </h2>
-            <p class="text-slate-400 font-medium text-lg leading-relaxed mb-8">
-                Welcome to the Neural Command Center. Experience high-precision university scheduling powered by advanced heuristics and real-time collision auditing.
-            </p>
-            
-            <div class="flex gap-4">
-                <div class="px-4 py-2 bg-slate-800/50 border border-slate-700/50 rounded-full text-[0.65rem] font-black text-slate-300 uppercase tracking-widest">
-                    v2.4 Active
-                </div>
-                <div class="px-4 py-2 bg-slate-800/50 border border-slate-700/50 rounded-full text-[0.65rem] font-black text-slate-300 uppercase tracking-widest">
-                    Enterprise Ready
-                </div>
-            </div>
-        </div>
-
-        <div class="relative z-10">
-             <span class="text-[0.6rem] font-black text-slate-500 uppercase tracking-[0.4em]">Integrated with Supabase Realtime</span>
-        </div>
-    </div>
-
+  
     <!-- Right: Auth Content (Form Side) -->
-    <div class="flex-1 flex flex-col items-center justify-center p-8 bg-[#F8FAFC] lg:bg-white relative">
+    <div class="flex-1 flex flex-col items-center justify-center p-8 bg-[#f8fafc] dark:bg-slate-950 dark:bg-slate-950 lg:bg-white dark:bg-slate-900 relative">
         <div class="absolute top-8 right-8">
             <UiAppButton variant="ghost" class="btn-circle text-slate-400 hover:text-indigo-600 transition-colors" @click="toggleTheme">
                 <svg v-if="theme === 'light'" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5">
@@ -53,7 +17,7 @@
             </UiAppButton>
         </div>
 
-        <div class="w-full max-w-sm">
+        <div class="w-1/3">
             <slot />  
         </div>
     </div>

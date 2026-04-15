@@ -1,11 +1,11 @@
 <template>
-  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+  <div class="p-8 space-y-8 bg-[#f8fafc] dark:bg-slate-950 min-h-screen">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-2">Curriculum Layer</div>
-        <h1 class="text-4xl font-black text-slate-900 tracking-tight uppercase font-heading">Assignment <span class="text-indigo-600">Matrix</span></h1>
-        <p class="text-sm text-slate-500 mt-1 font-medium">Link faculty to courses and student groups to fuel the scheduling engine.</p>
+        <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight uppercase font-heading">Assignment <span class="text-indigo-600">Matrix</span></h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1 font-medium">Link faculty to courses and student groups to fuel the scheduling engine.</p>
       </div>
       <div class="flex items-center gap-4">
         <button 
@@ -17,7 +17,7 @@
            <span v-if="saving" class="loading loading-spinner loading-xs"></span>
            {{ saving ? 'Synchronizing...' : 'Save Matrix Changes' }}
         </button>
-        <div v-else-if="saving" class="flex items-center gap-2 bg-indigo-50 px-4 py-2 rounded-xl text-indigo-600 font-black text-[0.6rem] uppercase tracking-widest animate-pulse">
+        <div v-else-if="saving" class="flex items-center gap-2 bg-indigo-50 dark:bg-slate-800 px-4 py-2 rounded-xl text-indigo-600 font-black text-[0.6rem] uppercase tracking-widest animate-pulse">
            <span class="loading loading-ring loading-xs"></span>
            Auto-Saving Neural Links...
         </div>
@@ -25,17 +25,17 @@
     </div>
 
     <!-- Filters -->
-    <div class="flex flex-wrap gap-4 items-center bg-white p-4 rounded-2xl border border-slate-100 shadow-sm">
+    <div class="flex flex-wrap gap-4 items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm">
       <div class="flex-1 min-w-[200px]">
         <label class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-1">Filter by Department</label>
-        <select v-model="selectedDept" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl font-bold text-slate-900 text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
+        <select v-model="selectedDept" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
           <option value="">All Departments</option>
           <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
         </select>
       </div>
       <div class="flex-1 min-w-[200px]">
         <label class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-1">Filter by Level</label>
-        <select v-model="selectedLevel" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-100 rounded-xl font-bold text-slate-900 text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
+        <select v-model="selectedLevel" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
           <option value="">All Academic Levels</option>
           <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
         </select>
@@ -48,26 +48,26 @@
         <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Fetching Curriculum Nodes...</p>
     </div>
 
-    <div v-else class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-x-auto min-h-[500px]">
+    <div v-else class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm overflow-x-auto min-h-[500px]">
       <table class="w-full border-collapse">
-        <thead class="bg-slate-50 text-slate-400 text-[0.6rem] font-black uppercase tracking-[0.2em]">
+        <thead class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 text-slate-400 text-[0.6rem] font-black uppercase tracking-[0.2em]">
           <tr>
-            <th class="px-8 py-5 text-left border-none sticky left-0 bg-slate-50 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.02)] min-w-[300px]">Course Identification</th>
+            <th class="px-8 py-5 text-left border-none sticky left-0 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.02)] min-w-[300px]">Course Identification</th>
             <th v-for="group in filteredGroups" :key="group.id" class="px-6 py-5 text-center border-none min-w-[250px]">
-               <span class="block text-slate-800">{{ group.name }}</span>
+               <span class="block text-slate-800 dark:text-white dark:text-white">{{ group.name }}</span>
                <span class="text-[0.55rem] font-medium text-slate-400 normal-case tracking-normal">Group ID: {{ group.id.substring(0,8) }}</span>
             </th>
           </tr>
         </thead>
         <tbody>
-          <tr v-for="course in filteredCourses" :key="course.id" class="border-t border-slate-50 hover:bg-slate-50/50 transition-all group">
-            <td class="px-8 py-6 sticky left-0 bg-white group-hover:bg-slate-50 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
+          <tr v-for="course in filteredCourses" :key="course.id" class="border-t border-slate-50 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800/50 transition-all group">
+            <td class="px-8 py-6 sticky left-0 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
               <div class="flex items-center gap-4">
-                <div class="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600 font-black text-[0.65rem] shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 font-black text-[0.65rem] shrink-0">
                    {{ course.code }}
                 </div>
                 <div class="min-w-0">
-                   <span class="block font-black text-slate-800 text-sm tracking-tight truncate">{{ course.name }}</span>
+                   <span class="block font-black text-slate-800 dark:text-white dark:text-white text-sm tracking-tight truncate">{{ course.name }}</span>
                    <div class="flex items-center gap-2 mt-1">
                       <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">{{ getDeptName(course.department_id) }}</span>
                       <span class="w-1 h-1 rounded-full bg-slate-200"></span>
@@ -81,7 +81,7 @@
                  <select 
                    :value="getAssignment(course.id, group.id)"
                    @change="updateAssignment(course.id, group.id, ($event.target as HTMLSelectElement).value)"
-                   class="w-full appearance-none bg-slate-50 border border-slate-100 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 outline-none focus:ring-4 focus:ring-indigo-50 hover:border-indigo-200 transition-all cursor-pointer"
+                   class="w-full appearance-none bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl px-4 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 dark:text-slate-200 outline-none focus:ring-4 focus:ring-indigo-50 hover:border-indigo-200 transition-all cursor-pointer"
                  >
                    <option value="">Unassigned</option>
                    <option v-for="t in teachers" :key="t.id" :value="t.id">{{ t.full_name }}</option>

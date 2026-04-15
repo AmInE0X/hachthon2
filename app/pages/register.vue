@@ -1,8 +1,8 @@
 <template>
   <div class="w-full">
     <div class="mb-10 text-left">
-      <h1 class="text-4xl font-black text-slate-800 tracking-tight mb-2">New Identity.</h1>
-      <p class="text-slate-500 font-medium italic">Begin your journey in the optimization matrix.</p>
+      <h1 class="text-4xl font-black text-slate-800 dark:text-white dark:text-white tracking-tight mb-2">New Identity.</h1>
+      <p class="text-slate-500 dark:text-slate-400 dark:text-slate-400 font-medium italic">Begin your journey in the optimization matrix.</p>
     </div>
 
     <form @submit.prevent="handleRegister" class="space-y-6">
@@ -37,16 +37,16 @@
     </form>
 
     <div class="relative my-10">
-      <div class="absolute inset-x-0 top-1/2 h-px bg-slate-100"></div>
+      <div class="absolute inset-x-0 top-1/2 h-px bg-slate-100 dark:bg-slate-800"></div>
       <div class="relative flex justify-center text-[0.6rem] font-black uppercase tracking-[0.3em] text-slate-300">
-        <span class="bg-white px-4">Verification Layer</span>
+        <span class="bg-white dark:bg-slate-900 px-4">Verification Layer</span>
       </div>
     </div>
 
     <button 
         @click="handleGoogleLogin" 
         :disabled="loading"
-        class="w-full py-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-black rounded-2xl transition-all flex items-center justify-center gap-3 uppercase tracking-widest text-[0.65rem]"
+        class="w-full py-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 text-slate-700 dark:text-slate-200 dark:text-slate-200 font-black rounded-2xl transition-all flex items-center justify-center gap-3 uppercase tracking-widest text-[0.65rem]"
     >
       <svg viewBox="0 0 48 48" class="w-5 h-5">
         <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
@@ -65,11 +65,6 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useAuth } from '../composables/useAuth';
-import { useToast } from '../composables/useToast';
-import { navigateTo, definePageMeta } from '#imports';
-
 definePageMeta({
   layout: 'auth',
   middleware: ['auth']

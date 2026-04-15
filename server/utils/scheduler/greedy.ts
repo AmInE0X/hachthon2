@@ -84,30 +84,43 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
 }
 
 function softConstraintScore(timeslot: Timeslot, group: Group, course: Course, sessions: Session[], timeslots: Timeslot[]): number {
-  let score = 10
+  let score = 50 // Base score for distribution logic
   
-  // Penalty for late slots
-  if (timeslot.slot_index >= 4) score -= 5 
+  // 1. Time Preference (Morning Bias)
+  if (timeslot.slot_index >= 4) score -= 10 
 
-  // Gap Avoidance Density Bonus: Check adjacency for this group
-  const sameDaySessions = sessions.filter(s => {
+  // 2. Load Calculation for the Group on this Day
+  const groupSameDaySessions = sessions.filter(s => {
     if (s.group_id !== group.id) return false
     const ts = timeslots.find(t => t.id === s.timeslot_id)
     return ts?.day === timeslot.day
   })
 
-  const hasAdjacent = sameDaySessions.some(s => {
+  // 3. THE VACUUM BONUS: Favor starting classes on empty days
+  if (groupSameDaySessions.length === 0) {
+    score += 40
+  } else {
+    // 4. THE PRESSURE PENALTY: Heavier days become progressively less attractive
+    // Reduces score by 15 points per existing session
+    score -= (groupSameDaySessions.length * 15)
+  }
+
+  // 5. SUBJECT DIFFUSION: Strictly avoid stacking the SAME course twice on one day
+  const sameCourseOnSameDay = groupSameDaySessions.some(s => s.course_id === course.id)
+  if (sameCourseOnSameDay) {
+    score -= 100 // Heavy penalty to force spread
+  }
+
+  // 6. DENSITY VS BALANCE: Moderate adjacency bonus
+  // We keep +10 to avoid isolated "islands" while allowing distribution to win
+  const hasAdjacent = groupSameDaySessions.some(s => {
     const ts = timeslots.find(t => t.id === s.timeslot_id)
     return ts && Math.abs(ts.slot_index - timeslot.slot_index) === 1
   })
 
-  // Subject Diffusion Penalty: Prefer spreading the SAME course across different days
-  const sameCourseOnSameDay = sameDaySessions.some(s => s.course_id === course.id)
-  if (sameCourseOnSameDay) score -= 50
-
-  // Gravity Bonus: if adjacent, score high to avoid gaps
-  if (hasAdjacent) score += 20
-  else if (sameDaySessions.length > 0) score -= 10 // avoid starting a new cluster if possible
+  if (hasAdjacent) {
+    score += 10
+  }
   
   return score
 }

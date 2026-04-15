@@ -1,14 +1,14 @@
 <template>
-  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+  <div class="p-8 space-y-8 bg-[#f8fafc] dark:bg-slate-950 min-h-screen">
     <!-- Top Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
         <div class="text-xs font-black text-slate-300 uppercase tracking-[0.3em] mb-2">Curriculum Layer</div>
-        <h1 class="text-4xl font-black text-slate-900 tracking-tight">Academic <span class="text-indigo-600">Inventory</span></h1>
-        <p class="text-sm text-slate-500 mt-1 font-medium">Manage course weights, session distribution, and departmental curricula.</p>
+        <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight">Academic <span class="text-indigo-600">Inventory</span></h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1 font-medium">Manage course weights, session distribution, and departmental curricula.</p>
       </div>
       <div class="flex items-center gap-3">
-        <button @click="exportCSV" class="h-12 bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
+        <button @click="exportCSV" class="h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 text-slate-700 dark:text-slate-200 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 shadow-sm gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Export CSV
         </button>
@@ -26,26 +26,26 @@
           v-model="searchQuery"
           type="text" 
           placeholder="Search by code or name..." 
-          class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 text-sm"
+          class="w-full pl-10 pr-4 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 rounded-2xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white text-sm"
         >
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3.5 top-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
       </div>
 
-      <select v-model="selectedLevel" class="px-5 py-3 bg-white border border-slate-200 rounded-2xl font-black text-slate-500 text-[0.65rem] uppercase tracking-widest focus:ring-4 focus:ring-indigo-50 outline-none cursor-pointer">
+      <select v-model="selectedLevel" class="px-5 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 rounded-2xl font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 text-[0.65rem] uppercase tracking-widest focus:ring-4 focus:ring-indigo-50 outline-none cursor-pointer">
         <option value="">All Academic Levels</option>
         <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
       </select>
 
-      <select v-model="selectedDept" class="px-5 py-3 bg-white border border-slate-200 rounded-2xl font-black text-slate-500 text-[0.65rem] uppercase tracking-widest focus:ring-4 focus:ring-indigo-50 outline-none cursor-pointer">
+      <select v-model="selectedDept" class="px-5 py-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 rounded-2xl font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 text-[0.65rem] uppercase tracking-widest focus:ring-4 focus:ring-indigo-50 outline-none cursor-pointer">
         <option value="">All Departments</option>
         <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
       </select>
     </div>
 
     <!-- Main List Container -->
-    <div class="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden min-h-[500px]">
+    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm overflow-hidden min-h-[500px]">
       <!-- Header Row -->
-      <div class="grid grid-cols-12 gap-4 px-10 py-5 bg-slate-50 border-b border-slate-100 text-[0.6rem] font-black text-slate-400 uppercase tracking-[0.2em]">
+      <div class="grid grid-cols-12 gap-4 px-10 py-5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 dark:border-slate-800 text-[0.6rem] font-black text-slate-400 uppercase tracking-[0.2em]">
         <div class="col-span-2">Node Code</div>
         <div class="col-span-4">Course Designation</div>
         <div class="col-span-1 text-center">Layer</div>
@@ -55,7 +55,7 @@
 
       <!-- Loading State -->
       <div v-if="loading" class="flex flex-col items-center justify-center py-40 text-slate-400">
-        <div class="w-16 h-16 rounded-[2rem] bg-indigo-50 flex items-center justify-center mb-6">
+        <div class="w-16 h-16 rounded-[2rem] bg-indigo-50 dark:bg-slate-800 flex items-center justify-center mb-6">
            <span class="loading loading-spinner loading-md text-indigo-500"></span>
         </div>
         <p class="font-black text-[0.6rem] uppercase tracking-[0.3em] animate-pulse">Neural Data Syncing...</p>
@@ -68,24 +68,24 @@
       </div>
 
       <!-- Course Rows -->
-      <div v-for="course in filteredCourses" :key="course.id" class="grid grid-cols-12 gap-4 px-10 py-8 border-b border-slate-50 items-center hover:bg-slate-50 transition-all group relative">
+      <div v-for="course in filteredCourses" :key="course.id" class="grid grid-cols-12 gap-4 px-10 py-8 border-b border-slate-50 items-center hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 transition-all group relative">
         <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-indigo-600 scale-y-0 group-hover:scale-y-100 transition-transform"></div>
         <div class="col-span-2 font-black text-sm text-indigo-600 tracking-tighter italic">CH//{{ course.code }}</div>
         <div class="col-span-4">
-          <p class="font-black text-slate-800 text-base tracking-tight leading-none mb-2 group-hover:text-indigo-900">{{ course.name }}</p>
+          <p class="font-black text-slate-800 dark:text-white dark:text-white text-base tracking-tight leading-none mb-2 group-hover:text-indigo-900">{{ course.name }}</p>
           <p class="text-[0.65rem] font-bold uppercase text-slate-400 tracking-[0.15em] italic">{{ course.departments?.name || 'Unassigned Dept' }}</p>
         </div>
         <div class="col-span-1 flex justify-center">
-          <span class="px-3 py-1 bg-slate-100 text-slate-600 rounded-lg text-[0.65rem] font-black uppercase tracking-widest">{{ course.levels?.name || 'N/A' }}</span>
+          <span class="px-3 py-1 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 dark:text-slate-300 rounded-lg text-[0.65rem] font-black uppercase tracking-widest">{{ course.levels?.name || 'N/A' }}</span>
         </div>
         <div class="col-span-3 flex justify-center gap-4">
           <div class="text-center w-14">
             <span class="text-[0.55rem] font-black text-slate-300 uppercase block mb-1">LEC</span>
-            <div class="bg-indigo-50 border border-indigo-100 h-9 flex items-center justify-center rounded-xl text-xs font-black text-indigo-700">{{ course.num_lectures }}</div>
+            <div class="bg-indigo-50 dark:bg-slate-800 border border-indigo-100 h-9 flex items-center justify-center rounded-xl text-xs font-black text-indigo-700">{{ course.num_lectures }}</div>
           </div>
           <div class="text-center w-14">
             <span class="text-[0.55rem] font-black text-slate-300 uppercase block mb-1">TD</span>
-            <div class="bg-emerald-50 border border-emerald-100 h-9 flex items-center justify-center rounded-xl text-xs font-black text-emerald-700">{{ course.num_td }}</div>
+            <div class="bg-emerald-50 dark:bg-slate-800 border border-emerald-100 h-9 flex items-center justify-center rounded-xl text-xs font-black text-emerald-700">{{ course.num_td }}</div>
           </div>
           <div class="text-center w-14">
             <span class="text-[0.55rem] font-black text-slate-300 uppercase block mb-1">TP</span>
@@ -93,7 +93,7 @@
           </div>
         </div>
         <div class="col-span-2 flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
-          <button @click="deleteCourse(course.id)" class="w-10 h-10 rounded-xl bg-red-50 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all shadow-sm">
+          <button @click="deleteCourse(course.id)" class="w-10 h-10 rounded-xl bg-red-50 dark:bg-slate-800 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all shadow-sm">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
           </button>
         </div>

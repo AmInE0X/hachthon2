@@ -1,5 +1,5 @@
 <template>
-  <div class="flex flex-col min-h-screen bg-[#f8fafc] p-6 lg:p-10 pb-20">
+  <div class="flex flex-col min-h-screen bg-[#f8fafc] dark:bg-slate-950 p-6 lg:p-10 pb-20">
     <!-- Header Row -->
     <div class="flex justify-between items-center mb-10">
       <div class="flex items-center gap-2 text-sm font-bold">
@@ -13,10 +13,10 @@
     </div>
 
     <div class="mb-10">
-      <h1 class="text-4xl font-black text-slate-800 tracking-tight leading-tight">
+      <h1 class="text-4xl font-black text-slate-800 dark:text-white dark:text-white tracking-tight leading-tight">
         Relational <span class="text-indigo-600">Reports</span> Center
       </h1>
-      <p class="text-slate-500 font-medium mt-2 w-2/3">
+      <p class="text-slate-500 dark:text-slate-400 dark:text-slate-400 font-medium mt-2 w-2/3">
         Generate and export high-fidelity schedules for specific faculties, rooms, or the entire university infrastructure.
       </p>
     </div>
@@ -24,7 +24,7 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 ">
       <!-- Primary Configuration -->
       <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white rounded-[2.5rem] p-10 shadow-sm border border-[#f1f5f9] relative overflow-hidden group h-full">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 shadow-sm border border-[#f1f5f9] relative overflow-hidden group h-full">
             <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-50/50 rounded-full group-hover:scale-110 transition-transform duration-700"></div>
             
             <div class="relative z-10">
@@ -35,7 +35,7 @@
                         <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Target Schedule Package</label>
                         <select 
                             v-model="selectedScheduleId"
-                            class="w-full bg-slate-50 border-none rounded-2xl px-6 py-4 text-slate-800 font-black focus:ring-4 focus:ring-indigo-100 transition-all text-lg appearance-none cursor-pointer"
+                            class="w-full bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-2xl px-6 py-4 text-slate-800 dark:text-white dark:text-white font-black focus:ring-4 focus:ring-indigo-100 transition-all text-lg appearance-none cursor-pointer"
                         >
                             <option value="">Choose a schedule version...</option>
                             <option v-for="s in schedules" :key="s.id" :value="s.id">
@@ -47,13 +47,13 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div>
                             <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Export Format</label>
-                            <div class="flex gap-2 bg-slate-50 p-1.5 rounded-2xl">
+                            <div class="flex gap-2 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 p-1.5 rounded-2xl">
                                 <button 
                                     v-for="f in ['CSV', 'JSON']" 
                                     :key="f"
                                     @click="exportFormat = f"
                                     class="flex-1 py-3 rounded-xl text-xs font-black transition-all uppercase tracking-widest"
-                                    :class="exportFormat === f ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-500'"
+                                    :class="exportFormat === f ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
                                 >
                                     {{ f }}
                                 </button>
@@ -61,11 +61,11 @@
                         </div>
                         <div>
                             <label class="block text-xs font-black text-slate-400 uppercase tracking-widest mb-3 ml-1">Scope Level</label>
-                            <div class="flex gap-2 bg-slate-50 p-1.5 rounded-2xl">
+                            <div class="flex gap-2 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 p-1.5 rounded-2xl">
                                 <button 
                                     @click="scope = 'unified'"
                                     class="flex-1 py-3 rounded-xl text-xs font-black transition-all uppercase tracking-widest"
-                                    :class="scope === 'unified' ? 'bg-white text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-500'"
+                                    :class="scope === 'unified' ? 'bg-white dark:bg-slate-900 text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
                                 >
                                     Unified Matrix
                                 </button>
@@ -84,7 +84,7 @@
             
             <div class="relative z-10 flex flex-col h-full">
                 <div class="mb-10">
-                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-6">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-slate-8000/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400 mb-6">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2 2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                     </div>
                     <h2 class="text-2xl font-black tracking-tight">Generate Report</h2>
@@ -98,7 +98,7 @@
                             <span>{{ progress }}%</span>
                         </div>
                         <div class="w-full bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                            <div class="bg-indigo-500 h-full transition-all duration-300" :style="{ width: progress + '%' }"></div>
+                            <div class="bg-indigo-50 dark:bg-slate-8000 h-full transition-all duration-300" :style="{ width: progress + '%' }"></div>
                         </div>
                     </div>
 
@@ -111,7 +111,7 @@
                         {{ loading ? 'Generating...' : 'Start Binary Export' }}
                     </button>
                     
-                    <p class="text-[0.6rem] text-center text-slate-500 font-black uppercase tracking-[0.2em] leading-relaxed">
+                    <p class="text-[0.6rem] text-center text-slate-500 dark:text-slate-400 dark:text-slate-400 font-black uppercase tracking-[0.2em] leading-relaxed">
                         Data nodes identified: {{ selectedSchedule?.conflict_count || 0 }} potential collisions mapped
                     </p>
                 </div>
@@ -121,7 +121,7 @@
     </div>
 
     <!-- Background Decoration -->
-    <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-indigo-50 rounded-full blur-[100px] opacity-70 pointer-events-none"></div>
+    <div class="fixed -bottom-32 -right-32 w-96 h-96 bg-indigo-50 dark:bg-slate-800 rounded-full blur-[100px] opacity-70 pointer-events-none"></div>
   </div>
 </template>
 

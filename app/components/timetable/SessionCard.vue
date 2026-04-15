@@ -27,7 +27,7 @@
     </div>
     
     <!-- Teacher Info -->
-    <div class="text-[0.6rem] font-medium text-slate-500 truncate mt-1 relative z-10">
+    <div class="text-[0.6rem] font-medium text-slate-500 dark:text-slate-400 dark:text-slate-400 truncate mt-1 relative z-10">
       {{ session.teacher?.full_name || 'Dr. Assigned' }}
     </div>
 
@@ -40,7 +40,7 @@
     <!-- Bottom Row (Room & Subgroup) -->
     <div class="flex justify-between items-end mt-auto pt-2 relative z-10">
       <!-- Room Pill -->
-      <span class="bg-white rounded px-2 py-1 text-[0.6rem] font-bold text-slate-800 shadow-sm border border-slate-100 shrink-0">
+      <span class="bg-white dark:bg-slate-900 rounded px-2 py-1 text-[0.6rem] font-bold text-slate-800 dark:text-white dark:text-white shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 shrink-0">
         {{ session.room?.code || 'Amphi' }}
       </span>
       
@@ -63,9 +63,9 @@
           <div class="text-xs text-red-200">{{ activeConflict?.description }}</div>
         </div>
 
-        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Prof:</span> {{ session.teacher?.full_name }}</div>
-        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Room:</span> {{ session.room?.code }} ({{ session.room?.type }})</div>
-        <div class="flex items-center gap-2 mb-2"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Group:</span> {{ session.group?.name }}</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-8000 rounded-full"></span> <span class="text-slate-400 text-xs">Prof:</span> {{ session.teacher?.full_name }}</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-8000 rounded-full"></span> <span class="text-slate-400 text-xs">Room:</span> {{ session.room?.code }} ({{ session.room?.type }})</div>
+        <div class="flex items-center gap-2 mb-2"><span class="w-1.5 h-1.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-8000 rounded-full"></span> <span class="text-slate-400 text-xs">Group:</span> {{ session.group?.name }}</div>
         <div class="inline-block px-2 py-0.5 rounded text-[0.65rem] font-bold uppercase tracking-wider bg-slate-800 text-slate-200 border border-slate-700">{{ session.type }}</div>
       </div>
     </Teleport>
@@ -76,7 +76,6 @@
 import { ref, computed } from 'vue'
 import { useMouse } from '@vueuse/core'
 import type { Session } from '~~/types/index'
-import { useConflictsStore } from '~/stores/conflicts'
 
 const props = defineProps<{
   session: Session
@@ -97,7 +96,7 @@ const cardTheme = computed(() => {
   if (hasConflict.value) {
     return {
       bgClass: 'bg-red-50/80',
-      borderClass: 'bg-red-500',
+      borderClass: 'bg-red-50 dark:bg-slate-8000',
       titleClass: 'text-red-900',
       pillClass: 'bg-red-100 text-red-600'
     }
@@ -114,7 +113,7 @@ const cardTheme = computed(() => {
     case 'td': 
       return {
         bgClass: 'bg-emerald-50/80',
-        borderClass: 'bg-emerald-500',
+        borderClass: 'bg-emerald-50 dark:bg-slate-8000',
         titleClass: 'text-emerald-900',
         pillClass: 'bg-emerald-200/60 text-emerald-700'
       }
@@ -127,10 +126,10 @@ const cardTheme = computed(() => {
       }
     default: 
       return {
-        bgClass: 'bg-slate-50',
+        bgClass: 'bg-slate-50 dark:bg-slate-800 dark:bg-slate-800',
         borderClass: 'bg-slate-400',
-        titleClass: 'text-slate-800',
-        pillClass: 'bg-slate-200 text-slate-600'
+        titleClass: 'text-slate-800 dark:text-white dark:text-white',
+        pillClass: 'bg-slate-200 text-slate-600 dark:text-slate-300 dark:text-slate-300'
       }
   }
 })

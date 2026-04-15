@@ -1,5 +1,5 @@
 <template>
-  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+  <div class="p-8 space-y-8 bg-[#f8fafc] dark:bg-slate-950 min-h-screen">
     <!-- Breadcrumb & Top Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
       <div>
@@ -8,10 +8,10 @@
           <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
           <span class="text-indigo-600">Dashboard</span>
         </div>
-        <h1 class="text-4xl font-black text-slate-900 tracking-tight uppercase font-heading">System Overview</h1>
-        <p class="text-sm text-slate-500 mt-1 flex items-center gap-2">
+        <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight uppercase font-heading">System Overview</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1 flex items-center gap-2">
           <span class="w-2 h-2 rounded-full animate-pulse" :class="latestSchedule?.status === 'published' ? 'bg-green-500' : 'bg-amber-500'"></span>
-          Status: <span class="font-semibold text-slate-700 capitalize">{{ latestSchedule?.status || 'No Schedule' }}</span> • Academic Term 2024/25
+          Status: <span class="font-semibold text-slate-700 dark:text-slate-200 dark:text-slate-200 capitalize">{{ latestSchedule?.status || 'No Schedule' }}</span> • Academic Term 2024/25
         </p>
       </div>
       <div class="flex items-center gap-3">
@@ -24,44 +24,44 @@
 
     <!-- Top Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </div>
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Total Rooms</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.rooms }}</span>
+            <span class="text-3xl font-bold text-slate-800 dark:text-white dark:text-white tracking-tight">{{ stats.rooms }}</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
         </div>
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Active Teachers</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.teachers }}</span>
+            <span class="text-3xl font-bold text-slate-800 dark:text-white dark:text-white tracking-tight">{{ stats.teachers }}</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm border border-slate-100 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-xl bg-slate-50 flex items-center justify-center text-slate-600">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 dark:text-slate-300">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         </div>
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Courses Loaded</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.courses }}</span>
+            <span class="text-3xl font-bold text-slate-800 dark:text-white dark:text-white tracking-tight">{{ stats.courses }}</span>
           </div>
         </div>
       </div>
 
-      <div class="bg-white p-6 rounded-2xl shadow-sm border-l-4 border-l-emerald-400 border border-slate-100 flex items-center gap-4">
-        <div class="w-12 h-12 rounded-full bg-emerald-50 flex items-center justify-center text-emerald-600">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border-l-4 border-l-emerald-400 border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-slate-800 flex items-center justify-center text-emerald-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
         <div>
@@ -77,13 +77,13 @@
     <!-- Main Analytics Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <!-- Room Occupancy Chart -->
-      <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-8 min-h-[400px]">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
         <div class="flex items-center justify-between mb-8">
           <div>
-            <h3 class="text-xl font-bold text-slate-800">Room Occupancy</h3>
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Room Occupancy</h3>
             <p class="text-xs font-medium text-slate-400 mt-1 uppercase tracking-wider">Average weekly utilization by slot</p>
           </div>
-          <div class="flex items-center gap-4 text-[0.65rem] font-bold tracking-widest text-slate-500">
+          <div class="flex items-center gap-4 text-[0.65rem] font-bold tracking-widest text-slate-500 dark:text-slate-400 dark:text-slate-400">
              <div class="flex items-center gap-1.5 font-black uppercase"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Utilization</div>
           </div>
         </div>
@@ -94,13 +94,13 @@
         <div v-else class="space-y-8">
           <div v-for="room in topRooms" :key="room.id" class="space-y-2">
             <div class="flex justify-between items-center text-xs font-bold uppercase tracking-tight">
-              <span class="text-slate-600 font-black tracking-widest">{{ room.code }} <span class="text-slate-300 font-normal ml-2">({{ room.type }})</span></span>
+              <span class="text-slate-600 dark:text-slate-300 dark:text-slate-300 font-black tracking-widest">{{ room.code }} <span class="text-slate-300 font-normal ml-2">({{ room.type }})</span></span>
               <span class="font-black" :class="room.occupancy > 90 ? 'text-red-500' : 'text-slate-400'">{{ room.occupancy }}%</span>
             </div>
-            <div class="h-3 bg-slate-50 rounded-full overflow-hidden">
+            <div class="h-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-full overflow-hidden">
               <div 
                 class="h-full rounded-full transition-all duration-1000" 
-                :class="room.occupancy > 90 ? 'bg-red-500 shadow-lg shadow-red-100' : 'bg-indigo-600'"
+                :class="room.occupancy > 90 ? 'bg-red-50 dark:bg-slate-8000 shadow-lg shadow-red-100' : 'bg-indigo-600'"
                 :style="{ width: room.occupancy + '%' }"
               ></div>
             </div>
@@ -110,16 +110,16 @@
           </div>
         </div>
 
-        <button @click="navigateTo('/admin/buildings')" class="w-full py-4 mt-8 border border-slate-100 rounded-2xl text-[0.65rem] font-black uppercase text-indigo-600 tracking-[0.1em] hover:bg-slate-50 transition-colors">
+        <button @click="navigateTo('/admin/buildings')" class="w-full py-4 mt-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-2xl text-[0.65rem] font-black uppercase text-indigo-600 tracking-[0.1em] hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 transition-colors">
           Manage Infrastructure
         </button>
       </div>
 
       <!-- Teacher Workload Analytics -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 min-h-[400px]">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
         <div class="flex items-center justify-between mb-8">
           <div>
-            <h3 class="text-xl font-bold text-slate-800">Teacher Workload</h3>
+            <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Teacher Workload</h3>
             <p class="text-xs font-medium text-slate-400 mt-1 uppercase tracking-wider">Session load vs. Weekly capacity</p>
           </div>
         </div>
@@ -129,18 +129,18 @@
         </div>
         <div v-else class="space-y-6">
           <div v-for="teacher in teacherWorkloads" :key="teacher.id" class="flex items-center gap-4">
-            <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-[0.6rem] font-black text-slate-400 shrink-0">
+            <div class="w-10 h-10 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-[0.6rem] font-black text-slate-400 shrink-0">
                 {{ teacher.initials }}
             </div>
             <div class="flex-1 min-w-0">
               <div class="flex justify-between items-center mb-1.5">
-                <span class="text-xs font-black text-slate-700 truncate pr-2">{{ teacher.name }}</span>
+                <span class="text-xs font-black text-slate-700 dark:text-slate-200 dark:text-slate-200 truncate pr-2">{{ teacher.name }}</span>
                 <span class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest">{{ teacher.hours }}h / {{ teacher.max }}h</span>
               </div>
-              <div class="h-1.5 bg-slate-50 rounded-full overflow-hidden">
+              <div class="h-1.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-full overflow-hidden">
                 <div 
                     class="h-full rounded-full transition-all duration-1000"
-                    :class="teacher.load > 90 ? 'bg-amber-500' : 'bg-emerald-500'"
+                    :class="teacher.load > 90 ? 'bg-amber-500' : 'bg-emerald-50 dark:bg-slate-8000'"
                     :style="{ width: Math.min(teacher.load, 100) + '%' }"
                 ></div>
               </div>
@@ -157,8 +157,8 @@
       </div>
 
       <!-- Conflict Summary -->
-      <div class="lg:col-span-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col items-center min-h-[400px]">
-        <h3 class="text-xl font-bold text-slate-800 self-start">Conflict Audit</h3>
+      <div class="lg:col-span-1 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 flex flex-col items-center min-h-[400px]">
+        <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white self-start">Conflict Audit</h3>
         
         <div class="relative w-48 h-48 my-8 flex items-center justify-center">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
@@ -179,7 +179,7 @@
             />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-4xl font-black text-slate-800 leading-none">{{ stats.conflicts.all }}</span>
+            <span class="text-4xl font-black text-slate-800 dark:text-white dark:text-white leading-none">{{ stats.conflicts.all }}</span>
             <span class="text-[0.6rem] font-black text-slate-400 tracking-[0.1em] uppercase mt-1">Issues</span>
           </div>
         </div>
@@ -187,24 +187,24 @@
         <div class="w-full space-y-4">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Critical Errors</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-red-50 dark:bg-slate-8000"></span>
+              <span class="text-[0.65rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase tracking-widest">Critical Errors</span>
             </div>
-            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.errors }}</span>
+            <span class="text-sm font-black text-slate-900 dark:text-white">{{ stats.conflicts.errors }}</span>
           </div>
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Soft Warnings</span>
+              <span class="text-[0.65rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase tracking-widest">Soft Warnings</span>
             </div>
-            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.warnings }}</span>
+            <span class="text-sm font-black text-slate-900 dark:text-white">{{ stats.conflicts.warnings }}</span>
           </div>
-          <div class="flex items-center justify-between border-t border-slate-100 pt-4">
+          <div class="flex items-center justify-between border-t border-slate-100 dark:border-slate-800 dark:border-slate-800 pt-4">
             <div class="flex items-center gap-3">
-              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Resolved</span>
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-50 dark:bg-slate-8000"></span>
+              <span class="text-[0.65rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase tracking-widest">Resolved</span>
             </div>
-            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.resolved }}</span>
+            <span class="text-sm font-black text-slate-900 dark:text-white">{{ stats.conflicts.resolved }}</span>
           </div>
         </div>
       </div>
@@ -212,16 +212,16 @@
 
     <!-- Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-12">
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 space-y-8">
-        <h3 class="text-xl font-bold text-slate-800">Recent Pulse</h3>
-        <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-50 before:h-full">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 space-y-8">
+        <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Recent Pulse</h3>
+        <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 before:h-full">
            <div v-for="act in activity" :key="act.id" class="relative flex gap-6 group">
               <div class="w-10 h-10 shrink-0 rounded-full text-white flex items-center justify-center z-10 shadow-lg" :class="act.color">
                  <div v-html="act.icon" class="w-5 h-5"></div>
               </div>
               <div>
                  <p class="text-[0.6rem] font-black text-slate-300 uppercase tracking-widest mb-1 italic">{{ act.time }}</p>
-                 <h4 class="text-sm font-black text-slate-800 tracking-tight">{{ act.label }}</h4>
+                 <h4 class="text-sm font-black text-slate-800 dark:text-white dark:text-white tracking-tight">{{ act.label }}</h4>
                  <p class="text-[0.7rem] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ act.desc }}</p>
               </div>
            </div>
@@ -240,7 +240,7 @@
             <h3 class="text-3xl font-black text-white italic tracking-tighter mb-2 uppercase">Neural Audit</h3>
             <p class="text-sm text-slate-400 font-bold uppercase tracking-widest">You have {{ stats.conflicts.errors }} critical collisions remaining.</p>
           </div>
-          <button class="btn bg-white hover:bg-slate-200 text-slate-900 border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Open Panel</button>
+          <button class="btn bg-white dark:bg-slate-900 hover:bg-slate-200 text-slate-900 dark:text-white border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Open Panel</button>
         </div>
 
         <div class="bg-indigo-600 rounded-[2rem] p-10 flex flex-col justify-between relative overflow-hidden group" @click="navigateTo('/ai-assistant')">
@@ -251,7 +251,7 @@
               <h3 class="text-3xl font-black text-white italic tracking-tighter mb-2 uppercase">AI Assistant</h3>
               <p class="text-sm text-indigo-200 font-bold uppercase tracking-widest">Natural language timetable optimization.</p>
            </div>
-           <button class="btn bg-white text-indigo-600 border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Ask ChronoGrid</button>
+           <button class="btn bg-white dark:bg-slate-900 text-indigo-600 border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Ask ChronoGrid</button>
         </div>
       </div>
     </div>
@@ -401,7 +401,7 @@ async function fetchDashboardData() {
     if (recentConflicts) {
         activity.value = (recentConflicts as any[]).map(c => ({
            id: c.id,
-           color: c.severity === 'error' ? 'bg-red-500' : 'bg-orange-400',
+           color: c.severity === 'error' ? 'bg-red-50 dark:bg-slate-8000' : 'bg-orange-400',
            icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`,
            time: 'Recent',
            label: c.severity === 'error' ? 'Conflict Detected' : 'Warning Flagged',

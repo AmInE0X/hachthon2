@@ -1,21 +1,21 @@
 <template>
-  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+  <div class="p-8 space-y-8 bg-[#f8fafc] dark:bg-slate-950 min-h-screen">
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
       <div>
-        <h1 class="text-4xl font-black text-slate-900 tracking-tight font-heading uppercase">Data Management</h1>
-        <p class="text-sm text-slate-500 mt-1">Populate your academic ecosystem with teachers, courses, and structures.</p>
+        <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight font-heading uppercase">Data Management</h1>
+        <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1">Populate your academic ecosystem with teachers, courses, and structures.</p>
       </div>
     </div>
 
     <!-- Mode Selector (Tabs) -->
-    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-flex gap-1 overflow-x-auto max-w-full">
+    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 inline-flex gap-1 overflow-x-auto max-w-full">
       <button 
         v-for="mode in modes" 
         :key="mode.id"
         @click="activeMode = mode.id"
         class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap"
-        :class="activeMode === mode.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-500 hover:bg-slate-50'"
+        :class="activeMode === mode.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-500 dark:text-slate-400 dark:text-slate-400 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800'"
       >
         <div v-html="mode.icon" class="w-4 h-4"></div>
         {{ mode.label }}
@@ -25,13 +25,13 @@
     <!-- Main Content Area -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Form Card -->
-      <div class="lg:col-span-12 bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+      <div class="lg:col-span-12 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8">
         <div class="flex items-center gap-4 mb-8">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600">
              <div v-html="getActiveModeIcon" class="w-6 h-6"></div>
           </div>
           <div>
-            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Create New {{ modes.find(m => m.id === activeMode)?.label }}</h2>
+            <h2 class="text-2xl font-black text-slate-800 dark:text-white dark:text-white tracking-tight">Create New {{ modes.find(m => m.id === activeMode)?.label }}</h2>
             <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Fill in the details below to register a new entity</p>
           </div>
         </div>
@@ -40,13 +40,13 @@
         <form v-if="activeMode === 'faculty'" @submit.prevent="submitFaculty" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department Name</label>
-            <input v-model="facultyForm.name" type="text" placeholder="e.g. Computer Science" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 text-slate-900" required />
+            <input v-model="facultyForm.name" type="text" placeholder="e.g. Computer Science" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Unique Code</label>
-            <input v-model="facultyForm.code" type="text" placeholder="e.g. CS" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 uppercase text-slate-900" required />
+            <input v-model="facultyForm.code" type="text" placeholder="e.g. CS" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 uppercase text-slate-900 dark:text-white" required />
           </div>
-          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <div v-if="formError" class="md:col-span-full bg-red-50 dark:bg-slate-800 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
             <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </div>
@@ -65,16 +65,16 @@
         <form v-else-if="activeMode === 'level'" @submit.prevent="submitLevel" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Level Name</label>
-            <input v-model="levelForm.name" type="text" placeholder="e.g. L1, Master 1" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+            <input v-model="levelForm.name" type="text" placeholder="e.g. L1, Master 1" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
-            <select v-model="levelForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+            <select v-model="levelForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900 dark:text-white" required>
                 <option value="" disabled>Select Department</option>
                 <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
             </select>
           </div>
-          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <div v-if="formError" class="md:col-span-full bg-red-50 dark:bg-slate-800 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
             <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </div>
@@ -93,18 +93,18 @@
         <form v-else-if="activeMode === 'student'" @submit.prevent="submitGroup" class="grid grid-cols-1 md:grid-cols-3 gap-6 scale-up">
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Group Name</label>
-             <input v-model="groupForm.name" type="text" placeholder="e.g. CS-L3-G1" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model="groupForm.name" type="text" placeholder="e.g. CS-L3-G1" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Academic Level</label>
-             <select v-model="groupForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required>
+             <select v-model="groupForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required>
                <option disabled value="">Select Level</option>
                <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
              </select>
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Headcount</label>
-             <input v-model.number="groupForm.headcount" type="number" placeholder="0" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model.number="groupForm.headcount" type="number" placeholder="0" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="md:col-span-3 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
@@ -118,30 +118,30 @@
         <form v-else-if="activeMode === 'teacher'" @submit.prevent="submitTeacher" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Full Name</label>
-             <input v-model="teacherForm.full_name" type="text" placeholder="Dr. Jane Doe" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model="teacherForm.full_name" type="text" placeholder="Dr. Jane Doe" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Email Address</label>
-             <input v-model="teacherForm.email" type="email" placeholder="jane@univ.edu" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model="teacherForm.email" type="email" placeholder="jane@univ.edu" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
-             <select v-model="teacherForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required>
+             <select v-model="teacherForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required>
                 <option disabled value="">Select Faculty</option>
                 <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
              </select>
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Max Hours / Week</label>
-             <input v-model.number="teacherForm.max_hours_per_week" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model.number="teacherForm.max_hours_per_week" type="number" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="md:col-span-2 space-y-3">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Assign Primary Subjects</label>
-             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100 max-h-[200px] overflow-y-auto">
-                <label v-for="course in courses" :key="course.id" class="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl cursor-pointer hover:border-indigo-200 transition-all group">
+             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 max-h-[200px] overflow-y-auto">
+                <label v-for="course in courses" :key="course.id" class="flex items-center gap-3 p-3 bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl cursor-pointer hover:border-indigo-200 transition-all group">
                    <input type="checkbox" :value="course.id" v-model="teacherForm.courseIds" class="checkbox checkbox-xs checkbox-primary rounded-md border-slate-300" />
                    <div class="min-w-0">
-                      <p class="text-[0.65rem] font-black text-slate-800 truncate">{{ course.name }}</p>
+                      <p class="text-[0.65rem] font-black text-slate-800 dark:text-white dark:text-white truncate">{{ course.name }}</p>
                       <p class="text-[0.5rem] font-bold text-slate-400 uppercase tracking-widest">{{ course.code }}</p>
                    </div>
                 </label>
@@ -149,7 +149,7 @@
              <p class="text-[0.6rem] text-slate-400 font-medium italic">Selecting subjects will automatically assign this professor to all groups in those course levels.</p>
           </div>
 
-          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <div v-if="formError" class="md:col-span-full bg-red-50 dark:bg-slate-800 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
             <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </div>
@@ -168,36 +168,36 @@
         <form v-else-if="activeMode === 'course'" @submit.prevent="submitCourse" class="grid grid-cols-1 md:grid-cols-3 gap-6 scale-up">
           <div class="md:col-span-2 space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Course Name</label>
-             <input v-model="courseForm.name" type="text" placeholder="Advanced Quantum Mechanics" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model="courseForm.name" type="text" placeholder="Advanced Quantum Mechanics" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Course Code</label>
-             <input v-model="courseForm.code" type="text" placeholder="QM-302" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+             <input v-model="courseForm.code" type="text" placeholder="QM-302" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
-             <select v-model="courseForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+             <select v-model="courseForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900 dark:text-white" required>
                 <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
              </select>
           </div>
           <div class="space-y-2">
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Level</label>
-             <select v-model="courseForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+             <select v-model="courseForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900 dark:text-white" required>
                 <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
              </select>
           </div>
           <div class="grid grid-cols-3 gap-2">
             <div class="space-y-2">
                <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">LEC</label>
-               <input v-model.number="courseForm.num_lectures" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+               <input v-model.number="courseForm.num_lectures" type="number" class="w-full p-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl text-center font-bold text-slate-900 dark:text-white" />
             </div>
             <div class="space-y-2">
                <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">TD</label>
-               <input v-model.number="courseForm.num_td" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+               <input v-model.number="courseForm.num_td" type="number" class="w-full p-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl text-center font-bold text-slate-900 dark:text-white" />
             </div>
             <div class="space-y-2">
                <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">TP</label>
-               <input v-model.number="courseForm.num_tp" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+               <input v-model.number="courseForm.num_tp" type="number" class="w-full p-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl text-center font-bold text-slate-900 dark:text-white" />
             </div>
           </div>
           <div class="md:col-span-3 pt-4">
@@ -212,13 +212,13 @@
         <form v-else-if="activeMode === 'building'" @submit.prevent="submitBuilding" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Building Name</label>
-            <input v-model="buildingForm.name" type="text" placeholder="e.g. Science Wing, Block A" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+            <input v-model="buildingForm.name" type="text" placeholder="e.g. Science Wing, Block A" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Location / Campus</label>
-            <input v-model="buildingForm.location" type="text" placeholder="e.g. North Campus" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" />
+            <input v-model="buildingForm.location" type="text" placeholder="e.g. North Campus" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900 dark:text-white" />
           </div>
-          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <div v-if="formError" class="md:col-span-full bg-red-50 dark:bg-slate-800 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
             <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </div>
@@ -237,18 +237,18 @@
         <form v-else-if="activeMode === 'room'" @submit.prevent="submitRoom" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Room Code / Name</label>
-            <input v-model="roomForm.code" type="text" placeholder="e.g. R-402, Amphi B" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+            <input v-model="roomForm.code" type="text" placeholder="e.g. R-402, Amphi B" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900 dark:text-white" required />
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Building</label>
-            <select v-model="roomForm.building_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+            <select v-model="roomForm.building_id" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900 dark:text-white" required>
                 <option value="" disabled>Select Building</option>
                 <option v-for="b in buildings" :key="b.id" :value="b.id">{{ b.name }}</option>
             </select>
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Room Type</label>
-            <select v-model="roomForm.type" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+            <select v-model="roomForm.type" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900 dark:text-white" required>
                 <option value="amphitheatre">Amphitheatre (Lecture Hall)</option>
                 <option value="classroom">Classroom (Standard)</option>
                 <option value="lab">Lab (Technical Room)</option>
@@ -256,9 +256,9 @@
           </div>
           <div class="space-y-2">
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Student Capacity</label>
-            <input v-model.number="roomForm.capacity" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+            <input v-model.number="roomForm.capacity" type="number" class="w-full px-5 py-3.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900 dark:text-white" required />
           </div>
-          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+          <div v-if="formError" class="md:col-span-full bg-red-50 dark:bg-slate-800 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
             <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
               <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
             </div>

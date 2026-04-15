@@ -10,7 +10,7 @@
           <span class="font-bold text-xl whitespace-nowrap text-white flex items-center">
             ChronoGrid
           </span>
-          <span class="text-[0.65rem] tracking-widest text-slate-500 uppercase mt-0.5">University Engine</span>
+          <span class="text-[0.65rem] tracking-widest text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase mt-0.5">University Engine</span>
         </slot>
       </div>
     </div>
