@@ -1,41 +1,53 @@
 <template>
   <div class="flex flex-col h-screen bg-[#f8fafc] dark:bg-slate-950 dark:bg-slate-950 overflow-hidden">
     <!-- Top Action Bar -->
-    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 dark:border-slate-700 px-8 py-4 flex items-center justify-between shrink-0 z-50">
+    <div class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-700 dark:border-slate-700 px-8 py-4 flex items-center justify-between shrink-0 z-50 overflow-x-auto no-scrollbar">
       <div class="flex items-center gap-6">
+        <!-- Search -->
         <div>
-          <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Global Perspective</div>
-          <div class="bg-slate-100 dark:bg-slate-800 p-1 rounded-xl flex">
-            <button 
-              v-for="mode in ['all', 'group', 'teacher', 'room']" 
-              :key="mode"
-              @click="viewPerspective = (mode as any)"
-              class="px-5 py-1.5 rounded-lg text-xs font-black transition-all uppercase tracking-widest"
-              :class="viewPerspective === mode ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600 dark:text-slate-300 dark:text-slate-300'"
-            >
-              {{ mode }}
-            </button>
-          </div>
+           <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Search Course</div>
+           <div class="relative">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+              <input type="text" v-model="searchQuery" placeholder="Code or Name..." class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-xl py-2 pl-9 pr-4 text-[0.65rem] font-black text-slate-600 dark:text-slate-300 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 w-48 transition-all" />
+           </div>
         </div>
 
-        <div v-if="viewPerspective !== 'all'">
-            <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Target Selection</div>
-            <select v-model="selectionId" class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-xl px-4 py-2 text-xs font-black text-slate-700 dark:text-slate-200 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-100 min-w-[200px] appearance-none cursor-pointer">
-              <option value="">Select {{ viewPerspective }}...</option>
-              <option v-for="item in selectionList" :key="item.id" :value="item.id">
-                {{ (item as any).name || (item as any).full_name || (item as any).code }}
-              </option>
+        <!-- Teacher Filter -->
+        <div>
+            <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Teacher</div>
+            <select v-model="filterTeacherId" class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-xl px-4 py-2 text-[0.65rem] font-black text-slate-700 dark:text-slate-200 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-100 min-w-[160px] appearance-none cursor-pointer transition-all">
+              <option value="">All Teachers</option>
+              <option v-for="t in entitiesStore.teachers" :key="t.id" :value="t.id">{{ t.full_name }}</option>
             </select>
         </div>
+
+        <!-- Group Filter -->
+        <div>
+            <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Group</div>
+            <select v-model="filterGroupId" class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-xl px-4 py-2 text-[0.65rem] font-black text-slate-700 dark:text-slate-200 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-100 min-w-[140px] appearance-none cursor-pointer transition-all">
+              <option value="">All Groups</option>
+              <option v-for="g in entitiesStore.groups" :key="g.id" :value="g.id">{{ g.name }}</option>
+            </select>
+        </div>
+
+        <!-- Room Filter -->
+        <div>
+            <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Room</div>
+            <select v-model="filterRoomId" class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-none rounded-xl px-4 py-2 text-[0.65rem] font-black text-slate-700 dark:text-slate-200 dark:text-slate-200 outline-none focus:ring-2 focus:ring-indigo-100 min-w-[120px] appearance-none cursor-pointer transition-all">
+              <option value="">All Rooms</option>
+              <option v-for="r in entitiesStore.rooms" :key="r.id" :value="r.id">{{ r.code }}</option>
+            </select>
+        </div>
+
+        <!-- Reset Button -->
+        <button v-if="hasActiveFilters" @click="clearFilters" class="mt-5 text-[0.6rem] font-black text-red-500 uppercase tracking-widest hover:underline px-2 transition-all">
+            Reset
+        </button>
       </div>
 
       <div class="flex items-center gap-4">
-        <div class="relative">
-           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-           <input type="text" v-model="searchQuery" placeholder="Filter neural grid..." class="bg-slate-100 dark:bg-slate-800 border-none rounded-xl py-2 pl-9 pr-4 text-xs font-bold text-slate-600 dark:text-slate-300 dark:text-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-100 w-64" />
-        </div>
         <button @click="navigateTo('/admin')" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white hover:bg-slate-800 transition-colors shadow-lg">
-             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
       </div>
     </div>
@@ -135,9 +147,10 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, watch } from 'vue'
 import { definePageMeta, useSupabaseClient, navigateTo, useRoute } from '#imports'
 import { useTimetableStore } from '~~/app/stores/timetable'
+import { useEntitiesStore } from '~~/app/stores/entities'
 import type { Timeslot } from '~~/types'
 
 definePageMeta({
@@ -148,12 +161,13 @@ definePageMeta({
 const route = useRoute()
 const scheduleId = computed(() => route.query.id as string || '')
 const timetableStore = useTimetableStore()
+const entitiesStore = useEntitiesStore()
 const supabase = useSupabaseClient()
 
 const searchQuery = ref('')
-const viewPerspective = ref<'all' | 'teacher' | 'room' | 'group'>('all')
-const selectionId = ref('')
-const selectionList = ref<any[]>([])
+const filterTeacherId = ref('')
+const filterGroupId = ref('')
+const filterRoomId = ref('')
 
 const days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday']
 const timeslots = ref<Timeslot[]>([])
@@ -162,6 +176,10 @@ onMounted(async () => {
   if (scheduleId.value) {
     await timetableStore.fetchSchedule(scheduleId.value)
   }
+  
+  // Ensure we have teachers, groups, etc. for the filters
+  await entitiesStore.fetchAll()
+  
   const { data } = await supabase.from('timeslots').select('*').order('day').order('slot_index')
   const timeslotData = data as Timeslot[] | null
   
@@ -180,26 +198,25 @@ onMounted(async () => {
   timeslots.value = uniqueSlots.sort((a, b) => a.slot_index - b.slot_index)
 })
 
-watch(viewPerspective, async (newVal) => {
-  selectionId.value = ''
-  if (newVal === 'all') {
-    selectionList.value = []
-  } else {
-    const table = newVal === 'group' ? 'groups' : (newVal === 'teacher' ? 'teachers' : 'rooms')
-    const { data } = await (supabase.from(table) as any).select('*').order(newVal === 'teacher' ? 'full_name' : 'code')
-    selectionList.value = data || []
-  }
-})
+function clearFilters() {
+    searchQuery.value = ''
+    filterTeacherId.value = ''
+    filterGroupId.value = ''
+    filterRoomId.value = ''
+}
 
 const getSessionsFor = (day: string, slotId: string) => {
     let list = timetableStore.sessions.filter(s => s.timeslot?.day === day && s.timeslot?.slot_index === timeslots.value.find(t => t.id === slotId)?.slot_index)
     
-    if (viewPerspective.value === 'teacher' && selectionId.value) {
-        list = list.filter(s => s.teacher_id === selectionId.value)
-    } else if (viewPerspective.value === 'room' && selectionId.value) {
-        list = list.filter(s => s.room_id === selectionId.value)
-    } else if (viewPerspective.value === 'group' && selectionId.value) {
-        list = list.filter(s => s.group_id === selectionId.value)
+    // Apply multiple filters cumulatively
+    if (filterTeacherId.value) {
+        list = list.filter(s => s.teacher_id === filterTeacherId.value)
+    }
+    if (filterGroupId.value) {
+        list = list.filter(s => s.group_id === filterGroupId.value)
+    }
+    if (filterRoomId.value) {
+        list = list.filter(s => s.room_id === filterRoomId.value)
     }
 
     if (searchQuery.value) {
@@ -213,10 +230,8 @@ const getSessionsFor = (day: string, slotId: string) => {
     return list
 }
 
-const selectedItemName = computed(() => {
-    if (!selectionId.value) return ''
-    const item = selectionList.value.find(i => i.id === selectionId.value)
-    return item ? (item.name || item.full_name || item.code) : ''
+const hasActiveFilters = computed(() => {
+    return !!(searchQuery.value || filterTeacherId.value || filterGroupId.value || filterRoomId.value)
 })
 
 </script>

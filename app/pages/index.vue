@@ -118,7 +118,7 @@ import OccupancyHeatmap from '~/components/dashboard/OccupancyHeatmap.vue'
 const { data: stats, pending } = useFetch('/api/dashboard/stats')
 
 definePageMeta({
-  layout: 'dashboard',
+  layout: 'default',
   middleware: 'auth'
 })
 
