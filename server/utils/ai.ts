@@ -17,7 +17,7 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
   }
 
   // Initialize SDK
-  const ai = new GoogleGenAI({ f2eXElhjeWaGLVNIJtNzary4w66arh43  });
+  const ai = new GoogleGenAI({ apiKey });
 
   // Create a cache key from prompts
   const cacheKey = `ai:${Buffer.from(systemPrompt + userPrompt).toString('base64').substring(0, 32)}`;
@@ -26,10 +26,28 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
     return await cache.getItem(cacheKey) as string;
   }
 
+  // === MOCK MODE BYPASS ===
+  // If the user hasn't provided a real API key (starting with AIza), provide a simulated response
+  // so the application can still be tested and the UI won't break.
+  if (!apiKey.startsWith('AIza')) {
+    console.log('[MOCK MODE] Neural Engine returning simulated response due to missing API key.');
+    // Delay to simulate AI generation time
+    await new Promise(resolve => setTimeout(resolve, 1500));
+    
+    return JSON.stringify({
+      type: "conflicts",
+      content: "I've analyzed the schedule and found simulating conflicts because the API key is not configured.",
+      data: [
+        { time: "09:00 - 10:30", course: "MOCK-101", type: "TD", action: "REASSIGN" },
+        { time: "11:00 - 12:30", course: "MOCK-102", type: "COURS", action: "RESOLVE" }
+      ]
+    });
+  }
+
   try {
     // Using gemini-2.0-flash for high-speed dashboard intelligence
     const response = await ai.models.generateContent({
-      model: 'Gemini-2.0-flash',
+      model: 'gemini-3-flash-preview',
       contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
       config: {
         systemInstruction: systemPrompt,
