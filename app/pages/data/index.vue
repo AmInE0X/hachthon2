@@ -9,12 +9,12 @@
     </div>
 
     <!-- Mode Selector (Tabs) -->
-    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-flex gap-1">
+    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-flex gap-1 overflow-x-auto max-w-full">
       <button 
         v-for="mode in modes" 
         :key="mode.id"
         @click="activeMode = mode.id"
-        class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
+        class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap"
         :class="activeMode === mode.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-500 hover:bg-slate-50'"
       >
         <div v-html="mode.icon" class="w-4 h-4"></div>
@@ -172,6 +172,57 @@
             </button>
           </div>
         </form>
+
+        <!-- Building Form -->
+        <form v-else-if="activeMode === 'building'" @submit.prevent="submitBuilding" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Building Name</label>
+            <input v-model="buildingForm.name" type="text" placeholder="e.g. Science Wing, Block A" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Location / Campus</label>
+            <input v-model="buildingForm.location" type="text" placeholder="e.g. North Campus" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" />
+          </div>
+          <div class="md:col-span-2 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER BUILDING' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Room Form -->
+        <form v-else-if="activeMode === 'room'" @submit.prevent="submitRoom" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Room Code / Name</label>
+            <input v-model="roomForm.code" type="text" placeholder="e.g. R-402, Amphi B" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Building</label>
+            <select v-model="roomForm.building_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+                <option value="" disabled>Select Building</option>
+                <option v-for="b in buildings" :key="b.id" :value="b.id">{{ b.name }}</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Room Type</label>
+            <select v-model="roomForm.type" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+                <option value="amphitheatre">Amphitheatre (Lecture Hall)</option>
+                <option value="classroom">Classroom (Standard)</option>
+                <option value="lab">Lab (Technical Room)</option>
+            </select>
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Student Capacity</label>
+            <input v-model.number="roomForm.capacity" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
+          </div>
+          <div class="md:col-span-2 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER ROOM' }}
+            </button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
@@ -190,6 +241,7 @@ const supabase = useSupabaseClient()
 const loading = ref(false)
 const departments = ref<any[]>([])
 const levels = ref<any[]>([])
+const buildings = ref<any[]>([])
 const activeMode = ref('faculty')
 
 const modes = [
@@ -198,6 +250,8 @@ const modes = [
   { id: 'student', label: 'Students', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122Z" /></svg>` },
   { id: 'teacher', label: 'Teacher', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.7 2.805a.75.75 0 0 1 .6 0l10.5 4.5a.75.75 0 0 1 0 1.39l-10.5 4.5a.75.75 0 0 1-.6 0L1.2 8.695a.75.75 0 0 1 0-1.39l10.5-4.5Z" /><path d="M18.108 11.649l2.642-1.132v9.233a.75.75 0 0 1-1.5 0v-8.101Z" /><path d="M5.441 12.923A6.75 6.75 0 0 0 12 18a6.75 6.75 0 0 0 6.559-5.077l-5.959 2.554a.75.75 0 0 1-.6 0L5.441 12.923Z" /></svg>` },
   { id: 'course', label: 'Course', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.712 5.25 1.903V4.533ZM12.75 20.653A8.237 8.237 0 0 1 18 18.75c1.116 0 2.16.223 3.111.624a.75.75 0 0 0 .889-.738V4.387a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.12Z" /></svg>` },
+  { id: 'building', label: 'Building', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.006 3.705a.75.75 0 1 0-.512-1.41L6 6.838V3a.75.75 0 0 0-.75-.75h-1.5a.75.75 0 0 0-.75.75v16.5h-.75a.75.75 0 0 0 0 1.5h19.5a.75.75 0 0 0 0-1.5h-.75V6.302l1.506-1.506a.75.75 0 0 0-1.06-1.06l-1.506 1.505-1.506-1.505-.022-.036Z" /></svg>` },
+  { id: 'room', label: 'Room', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.47 3.84a.75.75 0 0 1 1.06 0l8.69 8.69a.75.75 0 1 0 1.06-1.06l-8.69-8.69a2.25 2.25 0 0 0-3.182 0l-8.69 8.69a.75.75 0 0 0 1.061 1.06l8.69-8.69Z" /><path d="m12 5.432 8.159 8.159c.03.03.06.058.091.086v6.198c0 1.035-.84 1.875-1.875 1.875H15.75v-3.75a.75.75 0 0 0-.75-.75h-3a.75.75 0 0 0-.75.75V21.75H5.625c-1.035 0-1.875-.84-1.875-1.875v-6.198a2.29 2.29 0 0 0 .091-.086L12 5.432Z" /></svg>` },
 ] as const
 
 const getActiveModeIcon = computed(() => {
@@ -219,14 +273,18 @@ const courseForm = ref({
   num_td: 2, 
   num_tp: 0 
 })
+const buildingForm = ref({ name: '', location: '' })
+const roomForm = ref({ building_id: '', code: '', type: 'classroom', capacity: 30 })
 
 async function fetchHelpers() {
-  const [dRes, lRes] = await Promise.all([
-    supabase.from('departments').select('*'),
-    supabase.from('levels').select('*')
+  const [dRes, lRes, bRes] = await Promise.all([
+    supabase.from('departments').select('*').order('name'),
+    supabase.from('levels').select('*').order('name'),
+    supabase.from('buildings').select('*').order('name')
   ])
   if (dRes.data) departments.value = dRes.data
   if (lRes.data) levels.value = lRes.data
+  if (bRes.data) buildings.value = bRes.data
 }
 
 onMounted(() => {
@@ -282,6 +340,27 @@ async function submitCourse() {
   if (!error) {
     courseForm.value = { name: '', code: '', department_id: '', level_id: '', num_lectures: 1, num_td: 2, num_tp: 0 }
     alert('Course registered successfully!')
+  }
+}
+
+async function submitBuilding() {
+  loading.value = true
+  const { error } = await (supabase.from('buildings') as any).insert([buildingForm.value])
+  loading.value = false
+  if (!error) {
+    buildingForm.value = { name: '', location: '' }
+    fetchHelpers()
+    alert('Building created successfully!')
+  }
+}
+
+async function submitRoom() {
+  loading.value = true
+  const { error } = await (supabase.from('rooms') as any).insert([roomForm.value])
+  loading.value = false
+  if (!error) {
+    roomForm.value = { building_id: '', code: '', type: 'classroom', capacity: 30 }
+    alert('Room registered successfully!')
   }
 }
 </script>
