@@ -23,6 +23,22 @@ export default defineEventHandler(async (event) => {
   
   const entities = { rooms, teachers, courses, groups, timeslots, assignments, unavailability }
   
+  // 1.5. Pre-flight checks to prevent "Session = 0"
+  if (assignments.length === 0) {
+    throw createError({ statusCode: 400, message: "Engine Error: No Faculty Assignments found. Please link Teachers to Courses in the Manage Faculty section." })
+  }
+  if (timeslots.length === 0) {
+    throw createError({ statusCode: 400, message: "Engine Error: No Timeslots defined. System requires chronological nodes to generate." })
+  }
+  if (rooms.length === 0) {
+    throw createError({ statusCode: 400, message: "Engine Error: Infrastructure Missing. At least one Room is required." })
+  }
+  
+  const totalCourseHours = courses.reduce((acc: number, c: any) => acc + (c.num_lectures || 0) + (c.num_td || 0) + (c.num_tp || 0), 0)
+  if (totalCourseHours === 0) {
+    throw createError({ statusCode: 400, message: "Engine Error: Curriculum Logic Error. All courses are set to 0 hours. Please define Lecture/TD/TP counts in Courses." })
+  }
+  
   // 2. Run greedy algorithm
   let { sessions, conflicts } = await greedySchedule(entities)
   

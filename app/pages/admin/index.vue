@@ -10,18 +10,14 @@
         </div>
         <h1 class="text-4xl font-black text-slate-900 tracking-tight uppercase font-heading">System Overview</h1>
         <p class="text-sm text-slate-500 mt-1 flex items-center gap-2">
-          <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>
-          Status: <span class="font-semibold text-slate-700">High Performance</span> • Academic Term 2024/25
+          <span class="w-2 h-2 rounded-full animate-pulse" :class="latestSchedule?.status === 'published' ? 'bg-green-500' : 'bg-amber-500'"></span>
+          Status: <span class="font-semibold text-slate-700 capitalize">{{ latestSchedule?.status || 'No Schedule' }}</span> • Academic Term 2024/25
         </p>
       </div>
       <div class="flex items-center gap-3">
         <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-md" @click="navigateTo('/timetable')">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Generate Schedule
-        </button>
-        <button class="btn btn-outline border-slate-200 text-slate-600 hover:bg-slate-50 gap-2">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-          Import Data
         </button>
       </div>
     </div>
@@ -35,11 +31,7 @@
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Total Rooms</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">24</span>
-            <span class="text-xs font-bold text-emerald-500 flex items-center italic">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 15l-6-6-6 6"/></svg>
-              +2
-            </span>
+            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.rooms }}</span>
           </div>
         </div>
       </div>
@@ -51,11 +43,7 @@
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Active Teachers</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">45</span>
-            <span class="text-xs font-bold text-emerald-500 flex items-center italic">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 15l-6-6-6 6"/></svg>
-              +3
-            </span>
+            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.teachers }}</span>
           </div>
         </div>
       </div>
@@ -67,8 +55,7 @@
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Courses Loaded</p>
           <div class="flex items-baseline gap-2 mt-1">
-            <span class="text-3xl font-bold text-slate-800 tracking-tight">112</span>
-            <span class="text-xs font-bold text-slate-400 italic">— 0</span>
+            <span class="text-3xl font-bold text-slate-800 tracking-tight">{{ stats.courses }}</span>
           </div>
         </div>
       </div>
@@ -80,8 +67,8 @@
         <div>
           <p class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Last Generation</p>
           <div class="mt-1">
-            <span class="text-xl font-bold text-emerald-600 tracking-tight block leading-tight">Success</span>
-            <span class="text-[0.65rem] text-slate-400 font-medium italic">2 minutes ago</span>
+            <span class="text-xl font-bold text-emerald-600 tracking-tight block leading-tight">{{ latestSchedule ? 'Success' : 'Ready' }}</span>
+            <span class="text-[0.65rem] text-slate-400 font-medium italic">{{ scheduleAge }}</span>
           </div>
         </div>
       </div>
@@ -90,79 +77,109 @@
     <!-- Main Analytics Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <!-- Room Occupancy Chart -->
-      <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+      <div class="lg:col-span-2 bg-white rounded-3xl shadow-sm border border-slate-100 p-8 min-h-[400px]">
         <div class="flex items-center justify-between mb-8">
           <div>
             <h3 class="text-xl font-bold text-slate-800">Room Occupancy</h3>
-            <p class="text-xs font-medium text-slate-400 mt-1 uppercase tracking-wider">Average daily utilization per category</p>
+            <p class="text-xs font-medium text-slate-400 mt-1 uppercase tracking-wider">Average weekly utilization by slot</p>
           </div>
           <div class="flex items-center gap-4 text-[0.65rem] font-bold tracking-widest text-slate-500">
-            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> AMPHI</div>
-            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> CLASS</div>
-            <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-orange-400"></span> LAB</div>
+             <div class="flex items-center gap-1.5 font-black uppercase"><span class="w-2.5 h-2.5 rounded-full bg-indigo-600"></span> Utilization</div>
           </div>
         </div>
 
-        <div class="space-y-8">
-          <div class="space-y-2">
+        <div v-if="loading" class="flex justify-center py-20">
+           <span class="loading loading-ring loading-lg text-indigo-600"></span>
+        </div>
+        <div v-else class="space-y-8">
+          <div v-for="room in topRooms" :key="room.id" class="space-y-2">
             <div class="flex justify-between items-center text-xs font-bold uppercase tracking-tight">
-              <span class="text-slate-600">Amphi A10 — Tech Hall</span>
-              <span class="text-slate-400">88%</span>
+              <span class="text-slate-600 font-black tracking-widest">{{ room.code }} <span class="text-slate-300 font-normal ml-2">({{ room.type }})</span></span>
+              <span class="font-black" :class="room.occupancy > 90 ? 'text-red-500' : 'text-slate-400'">{{ room.occupancy }}%</span>
             </div>
             <div class="h-3 bg-slate-50 rounded-full overflow-hidden">
-              <div class="h-full bg-indigo-600 rounded-full w-[88%]"></div>
+              <div 
+                class="h-full rounded-full transition-all duration-1000" 
+                :class="room.occupancy > 90 ? 'bg-red-500 shadow-lg shadow-red-100' : 'bg-indigo-600'"
+                :style="{ width: room.occupancy + '%' }"
+              ></div>
             </div>
           </div>
-
-          <div class="space-y-2">
-            <div class="flex justify-between items-center text-xs font-bold uppercase tracking-tight">
-              <span class="text-slate-600">Room 304 — Humanities</span>
-              <span class="text-slate-400">65%</span>
-            </div>
-            <div class="h-3 bg-slate-50 rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-500 rounded-full w-[65%] shadow-sm shadow-emerald-200"></div>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex justify-between items-center text-xs font-bold uppercase tracking-tight">
-              <span class="text-slate-600">Lab B2 — BioScience</span>
-              <span class="text-slate-400">92%</span>
-            </div>
-            <div class="h-3 bg-slate-50 rounded-full overflow-hidden">
-              <div class="h-full bg-orange-400 rounded-full w-[92%]"></div>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex justify-between items-center text-xs font-bold uppercase tracking-tight">
-              <span class="text-slate-600">Room 112 — Mathematics</span>
-              <span class="text-slate-400">42%</span>
-            </div>
-            <div class="h-3 bg-slate-50 rounded-full overflow-hidden">
-              <div class="h-full bg-emerald-500 rounded-full w-[42%] shadow-sm shadow-emerald-200"></div>
-            </div>
+          <div v-if="topRooms.length === 0" class="text-center py-12 text-slate-400 font-bold uppercase text-xs tracking-widest">
+            No session data available for occupancy calculation
           </div>
         </div>
 
-        <button class="w-full py-4 mt-8 border border-slate-100 rounded-2xl text-[0.65rem] font-black uppercase text-indigo-600 tracking-[0.1em] hover:bg-slate-50 transition-colors">
-          View Detailed Analytics
+        <button @click="navigateTo('/admin/buildings')" class="w-full py-4 mt-8 border border-slate-100 rounded-2xl text-[0.65rem] font-black uppercase text-indigo-600 tracking-[0.1em] hover:bg-slate-50 transition-colors">
+          Manage Infrastructure
         </button>
       </div>
 
-      <!-- Conflict Summary (Radial Chart Simulation) -->
-      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col items-center">
-        <h3 class="text-xl font-bold text-slate-800 self-start">Conflict Summary</h3>
+      <!-- Teacher Workload Analytics -->
+      <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 min-h-[400px]">
+        <div class="flex items-center justify-between mb-8">
+          <div>
+            <h3 class="text-xl font-bold text-slate-800">Teacher Workload</h3>
+            <p class="text-xs font-medium text-slate-400 mt-1 uppercase tracking-wider">Session load vs. Weekly capacity</p>
+          </div>
+        </div>
+
+        <div v-if="loading" class="flex justify-center py-20">
+           <span class="loading loading-ring loading-lg text-indigo-600"></span>
+        </div>
+        <div v-else class="space-y-6">
+          <div v-for="teacher in teacherWorkloads" :key="teacher.id" class="flex items-center gap-4">
+            <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-[0.6rem] font-black text-slate-400 shrink-0">
+                {{ teacher.initials }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between items-center mb-1.5">
+                <span class="text-xs font-black text-slate-700 truncate pr-2">{{ teacher.name }}</span>
+                <span class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest">{{ teacher.hours }}h / {{ teacher.max }}h</span>
+              </div>
+              <div class="h-1.5 bg-slate-50 rounded-full overflow-hidden">
+                <div 
+                    class="h-full rounded-full transition-all duration-1000"
+                    :class="teacher.load > 90 ? 'bg-amber-500' : 'bg-emerald-500'"
+                    :style="{ width: Math.min(teacher.load, 100) + '%' }"
+                ></div>
+              </div>
+            </div>
+          </div>
+          <div v-if="teacherWorkloads.length === 0" class="text-center py-12 text-slate-400 font-bold uppercase text-xs tracking-widest">
+            No workload data calculated
+          </div>
+        </div>
+
+        <button @click="navigateTo('/admin/teachers')" class="w-full py-4 mt-8 bg-slate-900 border border-slate-800 rounded-2xl text-[0.65rem] font-black uppercase text-white tracking-[0.1em] hover:bg-slate-800 transition-colors">
+          Optimize Faculty Load
+        </button>
+      </div>
+
+      <!-- Conflict Summary -->
+      <div class="lg:col-span-1 bg-white rounded-3xl shadow-sm border border-slate-100 p-8 flex flex-col items-center min-h-[400px]">
+        <h3 class="text-xl font-bold text-slate-800 self-start">Conflict Audit</h3>
         
-        <div class="relative w-48 h-48 my-10 flex items-center justify-center">
+        <div class="relative w-48 h-48 my-8 flex items-center justify-center">
           <svg class="w-full h-full -rotate-90" viewBox="0 0 36 36">
             <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f1f5f9" stroke-width="2.5" />
-            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#10b981" stroke-width="3" stroke-dasharray="60, 100" />
-            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#f59e0b" stroke-width="3" stroke-dasharray="25, 100" stroke-dashoffset="-60" />
-            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="#ef4444" stroke-width="3" stroke-dasharray="15, 100" stroke-dashoffset="-85" />
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
+              fill="none" stroke="#ef4444" stroke-width="3" 
+              :stroke-dasharray="conflictPercents.error + ', 100'" 
+            />
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
+              fill="none" stroke="#f59e0b" stroke-width="3" 
+              :stroke-dasharray="conflictPercents.warning + ', 100'" 
+              :stroke-dashoffset="'-' + conflictPercents.error" 
+            />
+            <path d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" 
+              fill="none" stroke="#10b981" stroke-width="3" 
+              :stroke-dasharray="(100 - (conflictPercents.error + conflictPercents.warning)) + ', 100'" 
+              :stroke-dashoffset="'-' + (conflictPercents.error + conflictPercents.warning)" 
+            />
           </svg>
           <div class="absolute inset-0 flex flex-col items-center justify-center">
-            <span class="text-4xl font-black text-slate-800 leading-none">28</span>
+            <span class="text-4xl font-black text-slate-800 leading-none">{{ stats.conflicts.all }}</span>
             <span class="text-[0.6rem] font-black text-slate-400 tracking-[0.1em] uppercase mt-1">Issues</span>
           </div>
         </div>
@@ -171,120 +188,288 @@
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-full bg-red-500"></span>
-              <span class="text-xs font-bold text-slate-700 uppercase tracking-tight">Critical Errors</span>
+              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Critical Errors</span>
             </div>
-            <span class="text-sm font-black text-slate-900">04</span>
+            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.errors }}</span>
           </div>
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>
-              <span class="text-xs font-bold text-slate-700 uppercase tracking-tight">Soft Warnings</span>
+              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Soft Warnings</span>
             </div>
-            <span class="text-sm font-black text-slate-900">12</span>
+            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.warnings }}</span>
           </div>
-          <div class="flex items-center justify-between border-t border-slate-50 pt-4">
+          <div class="flex items-center justify-between border-t border-slate-100 pt-4">
             <div class="flex items-center gap-3">
               <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
-              <span class="text-xs font-bold text-slate-700 uppercase tracking-tight">Resolved</span>
+              <span class="text-[0.65rem] font-black text-slate-500 uppercase tracking-widest">Resolved</span>
             </div>
-            <span class="text-sm font-black text-slate-900">12</span>
+            <span class="text-sm font-black text-slate-900">{{ stats.conflicts.resolved }}</span>
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Bottom Row: Activity & Action Cards -->
+    <!-- Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-12">
-      <!-- Activity Feed -->
       <div class="bg-white rounded-3xl shadow-sm border border-slate-100 p-8 space-y-8">
-        <h3 class="text-xl font-bold text-slate-800">Recent Activity</h3>
-        
+        <h3 class="text-xl font-bold text-slate-800">Recent Pulse</h3>
         <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-50 before:h-full">
-          <div class="relative flex gap-6 group">
-            <div class="w-10 h-10 shrink-0 rounded-full bg-emerald-500 text-white flex items-center justify-center z-10 shadow-lg shadow-emerald-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3m10-10h-3M5 12H2m15.66-6.66l-2.12 2.12M6.46 17.54l-2.12 2.12m13.2-2.12l2.12 2.12M6.46 6.46l2.12 2.12"/></svg>
-            </div>
-            <div>
-              <p class="text-[0.7rem] font-bold text-slate-400 uppercase tracking-widest mb-1 italic">2M AGO</p>
-              <h4 class="text-sm font-bold text-slate-800">Schedule Generated</h4>
-              <p class="text-xs font-medium text-slate-500">Full optimization pass complete</p>
-            </div>
-          </div>
-
-          <div class="relative flex gap-6 group">
-            <div class="w-10 h-10 shrink-0 rounded-full bg-indigo-600 text-white flex items-center justify-center z-10 shadow-lg shadow-indigo-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
-            </div>
-            <div>
-              <p class="text-[0.7rem] font-bold text-slate-400 uppercase tracking-widest mb-1 italic">15M AGO</p>
-              <h4 class="text-sm font-bold text-slate-800">Resolved Room Conflict</h4>
-              <p class="text-xs font-medium text-slate-500">Manual override for Prof. Aris</p>
-            </div>
-          </div>
-
-          <div class="relative flex gap-6 group">
-            <div class="w-10 h-10 shrink-0 rounded-full bg-orange-400 text-white flex items-center justify-center z-10 shadow-lg shadow-orange-100">
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            </div>
-            <div>
-              <p class="text-[0.7rem] font-bold text-slate-400 uppercase tracking-widest mb-1 italic">1H AGO</p>
-              <h4 class="text-sm font-bold text-slate-800">Capacity Warning</h4>
-              <p class="text-xs font-medium text-slate-500">Amphi A10 exceeds 90% load</p>
-            </div>
-          </div>
+           <div v-for="act in activity" :key="act.id" class="relative flex gap-6 group">
+              <div class="w-10 h-10 shrink-0 rounded-full text-white flex items-center justify-center z-10 shadow-lg" :class="act.color">
+                 <div v-html="act.icon" class="w-5 h-5"></div>
+              </div>
+              <div>
+                 <p class="text-[0.6rem] font-black text-slate-300 uppercase tracking-widest mb-1 italic">{{ act.time }}</p>
+                 <h4 class="text-sm font-black text-slate-800 tracking-tight">{{ act.label }}</h4>
+                 <p class="text-[0.7rem] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{{ act.desc }}</p>
+              </div>
+           </div>
+           <div v-if="activity.length === 0" class="text-center py-6 text-slate-300 font-bold uppercase text-[0.6rem] tracking-[0.2em]">
+             No recent system events
+           </div>
         </div>
       </div>
 
-      <!-- Action Footer Cards -->
       <div class="lg:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-        <div class="bg-[#334155] rounded-[2rem] p-10 flex flex-col justify-between relative overflow-hidden group border border-slate-600 transition-all hover:bg-slate-700">
+        <div class="bg-[#1e293b] rounded-[2rem] p-10 flex flex-col justify-between relative overflow-hidden group border border-slate-700 hover:bg-slate-800 transition-all cursor-pointer" @click="navigateTo('/conflicts')">
           <div class="absolute -right-4 -bottom-4 opacity-10 rotate-12 transition-transform group-hover:scale-110">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-48 h-48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
           </div>
           <div>
-            <h3 class="text-3xl font-black text-white italic tracking-tighter mb-2">Conflicts Panel</h3>
-            <p class="text-sm text-slate-300 font-medium">You have 4 critical room collisions to address.</p>
+            <h3 class="text-3xl font-black text-white italic tracking-tighter mb-2 uppercase">Neural Audit</h3>
+            <p class="text-sm text-slate-400 font-bold uppercase tracking-widest">You have {{ stats.conflicts.errors }} critical collisions remaining.</p>
           </div>
-          <button class="btn bg-white hover:bg-slate-200 text-slate-800 border-none font-black uppercase text-[0.65rem] tracking-[0.1em] px-8 py-4 h-auto w-fit mt-8 rounded-xl shadow-lg" @click="navigateTo('/conflicts')">
-            View Conflicts
-          </button>
+          <button class="btn bg-white hover:bg-slate-200 text-slate-900 border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Open Panel</button>
         </div>
 
-        <div class="bg-indigo-50 border border-indigo-100 rounded-[2rem] p-10 flex flex-col justify-between relative overflow-hidden group hover:ring-2 hover:ring-indigo-100 transition-all">
-          <div class="absolute -right-12 -bottom-4 opacity-10 transition-transform group-hover:-translate-y-2">
-            <div class="bg-white w-56 h-72 rounded-2xl shadow-2xl flex items-center justify-center p-8">
-               <span class="text-7xl font-black text-indigo-100 tracking-tighter uppercase italic">PDF</span>
-            </div>
-          </div>
-          <div>
-            <h3 class="text-3xl font-black text-indigo-900 italic tracking-tighter mb-2">Export Engine</h3>
-            <p class="text-sm text-indigo-400 font-medium">Generate PDF or CSV reports for all departments.</p>
-          </div>
-          <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none font-black uppercase text-[0.65rem] tracking-[0.1em] px-8 py-4 h-auto w-fit mt-8 rounded-xl shadow-lg shadow-indigo-100" @click="navigateTo('/exports')">
-            Export PDF
-          </button>
+        <div class="bg-indigo-600 rounded-[2rem] p-10 flex flex-col justify-between relative overflow-hidden group" @click="navigateTo('/ai-assistant')">
+           <div class="absolute -right-6 -bottom-6 opacity-10 rotate-12">
+              <svg viewBox="0 0 24 24" class="w-56 h-56" fill="white"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+           </div>
+           <div>
+              <h3 class="text-3xl font-black text-white italic tracking-tighter mb-2 uppercase">AI Assistant</h3>
+              <p class="text-sm text-indigo-200 font-bold uppercase tracking-widest">Natural language timetable optimization.</p>
+           </div>
+           <button class="btn bg-white text-indigo-600 border-none font-black uppercase text-[0.65rem] tracking-[0.2em] px-8 rounded-xl w-fit">Ask ChronoGrid</button>
         </div>
       </div>
     </div>
 
     <!-- Power Label Footer -->
-    <div class="text-center pb-8">
+    <div class="text-center pb-8 shrink-0">
       <p class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em]">Powered by ChronoGrid Neural Engine v2.4</p>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { definePageMeta, navigateTo } from '#imports'
+import { ref, onMounted, computed } from 'vue'
+import { definePageMeta, navigateTo, useSupabaseClient } from '#imports'
+import { formatDistance } from 'date-fns'
 
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth'
+})
+
+interface ActivityEvent {
+  id: string
+  color: string
+  icon: string
+  time: string
+  label: string
+  desc: string
+}
+
+interface RoomOccupancy {
+  id: string
+  code: string
+  type: string
+  occupancy: number
+}
+
+interface TeacherWorkload {
+  id: string
+  name: string
+  initials: string
+  hours: number
+  max: number
+  load: number
+}
+
+const supabase = useSupabaseClient()
+const loading = ref(true)
+const stats = ref({
+  rooms: 0,
+  teachers: 0,
+  courses: 0,
+  conflicts: { all: 0, errors: 0, warnings: 0, resolved: 0 }
+})
+const latestSchedule = ref<any>(null)
+const topRooms = ref<RoomOccupancy[]>([])
+const teacherWorkloads = ref<TeacherWorkload[]>([])
+const activity = ref<ActivityEvent[]>([])
+
+const scheduleAge = computed(() => {
+  if (!latestSchedule.value?.generated_at) return 'System Standby'
+  return formatDistance(new Date(latestSchedule.value.generated_at), new Date(), { addSuffix: true })
+})
+
+const conflictPercents = computed(() => {
+  const total = stats.value.conflicts.all || 1
+  return {
+    error: (stats.value.conflicts.errors / total) * 100,
+    warning: (stats.value.conflicts.warnings / total) * 100
+  }
+})
+
+async function fetchDashboardData() {
+  loading.value = true
+  try {
+    // 1. Basic Counts
+    const [rooms, teachers, courses] = await Promise.all([
+      supabase.from('rooms').select('*', { count: 'exact', head: true }),
+      supabase.from('teachers').select('*', { count: 'exact', head: true }),
+      supabase.from('courses').select('*', { count: 'exact', head: true })
+    ])
+    
+    stats.value.rooms = rooms.count || 0
+    stats.value.teachers = teachers.count || 0
+    stats.value.courses = courses.count || 0
+
+    // 2. Latest Schedule
+    const { data: schedData } = await supabase
+      .from('schedules')
+      .select('*')
+      .order('generated_at', { ascending: false })
+      .limit(1)
+      .single()
+    
+    if (schedData) {
+      latestSchedule.value = schedData
+      
+      // 3. Conflicts for this schedule
+      const { data: confData } = await supabase
+        .from('conflicts')
+        .select('severity, resolved')
+        .eq('schedule_id', schedData.id)
+      
+      if (confData) {
+        stats.value.conflicts.all = confData.length
+        stats.value.conflicts.errors = confData.filter(c => c.severity === 'error').length
+        stats.value.conflicts.warnings = confData.filter(c => c.severity === 'warning').length
+        stats.value.conflicts.resolved = confData.filter(c => c.resolved).length
+      }
+
+      // 4. Room Occupancy
+      // Approach: Get all sessions for this schedule, count per room, compare to 30 slots
+      const { data: sessData } = await supabase
+        .from('sessions')
+        .select('room_id, rooms(code, type)')
+        .eq('schedule_id', schedData.id)
+      
+      if (sessData) {
+        const roomCounts: Record<string, any> = {}
+        sessData.forEach(s => {
+          if (!s.room_id) return
+          if (!roomCounts[s.room_id]) {
+             roomCounts[s.room_id] = { count: 0, code: (s.rooms as any).code, type: (s.rooms as any).type }
+          }
+          roomCounts[s.room_id].count++
+        })
+
+        topRooms.value = Object.entries(roomCounts)
+          .map(([id, data]) => ({
+             id,
+             code: data.code,
+             type: data.type,
+             occupancy: Math.min(Math.round((data.count / 30) * 100), 100)
+          }))
+          .sort((a, b) => b.occupancy - a.occupancy)
+          .slice(0, 4)
+      }
+    }
+
+    // 5. Activity Feed (Last 3 events from conflicts or schedules)
+    const { data: recentConflicts } = await supabase
+        .from('conflicts')
+        .select('*, schedules(name)')
+        .order('id', { ascending: false }) // Using ID as proxy if generated_at missing, ideally use created_at
+        .limit(3)
+    
+    if (recentConflicts) {
+        activity.value = (recentConflicts as any[]).map(c => ({
+           id: c.id,
+           color: c.severity === 'error' ? 'bg-red-500' : 'bg-orange-400',
+           icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>`,
+           time: 'Recent',
+           label: c.severity === 'error' ? 'Conflict Detected' : 'Warning Flagged',
+           desc: c.description || 'System issue identified'
+        }))
+    }
+
+    // 6. Teacher Workload
+    const [teachersRes, sessionsRes] = await Promise.all([
+      supabase.from('teachers').select('id, full_name, max_hours_per_week'),
+      supabase.from('sessions').select('teacher_id').eq('schedule_id', schedData.id)
+    ])
+
+    if (teachersRes.data && sessionsRes.data) {
+        const teacherCounts: Record<string, number> = {}
+        sessionsRes.data.forEach(s => {
+          if (s.teacher_id) teacherCounts[s.teacher_id] = (teacherCounts[s.teacher_id] || 0) + 1
+        })
+
+        teacherWorkloads.value = teachersRes.data.map(t => {
+          const count = teacherCounts[t.id] || 0
+          const hours = count * 1.5
+          const max = t.max_hours_per_week || 18
+          return {
+            id: t.id,
+            name: t.full_name,
+            initials: t.full_name.split(' ').map((n: any) => n[0]).join('').substring(0, 2).toUpperCase(),
+            hours,
+            max,
+            load: Math.round((hours / max) * 100)
+          }
+        }).sort((a: any, b: any) => b.load - a.load).slice(0, 5)
+    }
+
+  } catch (err) {
+    console.error('Dashboard fetch error:', err)
+  } finally {
+    loading.value = false
+  }
+}
+
+const channel = ref<any>(null)
+
+async function setupRealtime() {
+  channel.value = supabase.channel('dashboard-sync')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'schedules' }, () => fetchDashboardData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'conflicts' }, () => fetchDashboardData())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'sessions' }, () => fetchDashboardData())
+    .subscribe()
+}
+
+onMounted(() => {
+  fetchDashboardData()
+  setupRealtime()
+})
+
+onUnmounted(() => {
+  if (channel.value) {
+    supabase.removeChannel(channel.value)
+  }
 })
 </script>
 
 <style scoped>
 .font-heading {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+::-webkit-scrollbar {
+  display: none;
 }
 </style>

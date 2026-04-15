@@ -1,89 +1,191 @@
 <template>
-  <div class="h-full bg-base-200/30 p-4 md:p-8 flex flex-col gap-6 max-w-7xl mx-auto">
-    <div class="flex justify-between items-end">
-      <div>
-        <h1 class="text-3xl font-bold bg-gradient-to-r from-primary to-accent bg-clip-text text-transparent">ChronoGrid AI Assistant</h1>
-        <p class="text-base-content/60 mt-1">Chat naturally with the timetable intelligence engine.</p>
+<div class="flex flex-col h-screen bg-[#F4F7FE] text-slate-800 font-sans relative overflow-hidden">
+    <!-- Top Internal Header (Mockup Style) -->
+    <div class="bg-white px-8 py-4 flex items-center justify-between border-b border-slate-200 shrink-0">
+      <div class="flex items-center gap-6">
+        <div class="relative w-64">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+           <input type="text" placeholder="Search AI threads.." class="w-full bg-slate-100/50 rounded-xl py-2 pl-9 pr-4 text-xs font-bold text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-100" />
+        </div>
+        <div class="flex items-center gap-2 text-xs font-black tracking-widest text-slate-400 uppercase">
+          <span class="hover:text-indigo-600 cursor-pointer">ChronoGrid</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m9 18 6-6-6-6"/></svg>
+          <span class="text-indigo-600">AI Assistant</span>
+        </div>
       </div>
-      <!-- If schedule selected context via query (?) -->
     </div>
 
-    <div class="card bg-base-100 shadow-xl flex-1 flex flex-col min-h-[500px] border border-base-200">
-      <div class="flex-1 p-6 overflow-y-auto flex flex-col gap-4" id="chatbox">
-        <div class="chat chat-start">
-          <div class="chat-image avatar">
-            <div class="w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
-              AI
-            </div>
-          </div>
-          <div class="chat-header text-xs text-base-content/50 mb-1">ChronoGrid</div>
-          <div class="chat-bubble chat-bubble-primary text-primary-content rounded-2xl">
-            Hello! I've analyzed the current university schedule data. 
-            I can help you detect scheduling conflicts, optimize room allocations, or find answers to specific constraints. 
-            What can I help you with today?
-          </div>
+    <!-- Connectivity Bar -->
+    <div class="bg-[#F4F7FE] py-3 flex justify-center shrink-0">
+        <div class="bg-white px-4 py-1.5 rounded-full shadow-sm border border-slate-100 flex items-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+            <span class="text-[0.6rem] font-black text-slate-500 uppercase tracking-widest">Connected to: ChronoGrid Schedule Data</span>
         </div>
+    </div>
 
-        <div v-for="(msg, idx) in messages" :key="idx" class="chat whitespace-pre-wrap leading-relaxed" :class="msg.role === 'user' ? 'chat-end' : 'chat-start'">
-          <div v-if="msg.role === 'model'" class="chat-image avatar">
-            <div class="w-10 rounded-full bg-primary/20 flex items-center justify-center text-primary font-bold">
-              AI
-            </div>
-          </div>
-          <div class="chat-bubble shadow-sm" :class="msg.role === 'user' ? 'chat-bubble-base-300 bg-base-300 text-base-content' : 'chat-bubble-primary text-primary-content'">
-            {{ msg.content }}
-          </div>
+    <!-- Chat Area -->
+    <main class="flex-1 overflow-y-auto px-8 lg:px-24 py-8 space-y-8 no-scrollbar scroll-smooth" id="chatbox">
+      
+      <!-- Greeting / Bot Message -->
+      <div class="flex gap-4 max-w-4xl">
+        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
         </div>
-        
-        <div v-if="loading" class="chat chat-start">
-          <div class="chat-image avatar">
-            <div class="w-10 rounded-full bg-base-300 animate-pulse"></div>
-          </div>
-          <div class="chat-bubble bg-base-200 text-base-content/40 flex items-center gap-2">
-            <span class="loading loading-dots loading-sm"></span>
-            Thinking...
-          </div>
+        <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm space-y-4">
+          <h2 class="text-2xl font-black text-slate-800 tracking-tight">Hello, Professor.</h2>
+          <p class="text-slate-500 font-medium leading-relaxed">I’ve analyzed the current university schedule for Semester 2. I can help you detect scheduling conflicts, optimize room allocations, or export specific faculty views. What can I help you with today?</p>
         </div>
       </div>
 
-      <div class="p-4 border-t border-base-200 bg-base-100/50">
-        <form @submit.prevent="sendMessage" class="flex gap-2 relative">
-          <input 
-            v-model="input" 
-            type="text" 
-            placeholder="Ask ChronoGrid AI..." 
-            class="input input-bordered w-full rounded-full pl-6 pr-12 focus:ring-2 focus:ring-primary/50"
-            :disabled="loading"
-          />
-          <button type="submit" class="absolute right-2 top-2 btn btn-circle btn-sm btn-primary" :disabled="!input.trim() || loading">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-4 h-4"><path d="M3.478 2.404a.75.75 0 0 0-.926.941l2.432 7.905H13.5a.75.75 0 0 1 0 1.5H4.984l-2.432 7.905a.75.75 0 0 0 .926.94 60.519 60.519 0 0 0 18.445-8.986.75.75 0 0 0 0-1.218A60.517 60.517 0 0 0 3.478 2.404Z" /></svg>
+      <!-- User Message -->
+      <div v-for="(msg, idx) in messages" :key="idx" :class="msg.role === 'user' ? 'flex justify-end pr-2' : 'flex gap-4 max-w-4xl'">
+        <template v-if="msg.role === 'user'">
+           <div class="flex gap-4 max-w-2xl">
+              <div class="bg-indigo-600 text-white rounded-3xl p-6 px-8 shadow-xl shadow-indigo-100">
+                <p class="text-sm font-bold leading-relaxed">{{ msg.content }}</p>
+              </div>
+              <div class="w-10 h-10 shrink-0 bg-indigo-500 rounded-xl flex items-center justify-center text-white shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+              </div>
+           </div>
+        </template>
+        <template v-else>
+           <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
+           </div>
+           <div class="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm space-y-6 w-full max-w-3xl">
+              <div class="space-y-4">
+                <p class="text-slate-500 font-medium leading-relaxed" v-html="msg.content"></p>
+                
+                <!-- Conflict Table Render -->
+                <div v-if="msg.type === 'conflicts'" class="border border-slate-100 rounded-2xl overflow-hidden mt-4">
+                   <table class="w-full text-left border-collapse">
+                      <thead class="bg-slate-800 text-white text-[0.65rem] font-black uppercase tracking-[0.2em]">
+                         <tr>
+                            <th class="py-4 px-6">Time</th>
+                            <th class="py-4 px-6">Course</th>
+                            <th class="py-4 px-6">Type</th>
+                            <th class="py-4 px-6 text-center">Action</th>
+                         </tr>
+                      </thead>
+                      <tbody class="text-xs font-bold text-slate-800">
+                         <tr v-for="(row, ridx) in msg.data" :key="ridx" class="border-t border-slate-50" :class="(ridx as number) % 2 === 1 ? 'bg-red-50/30' : ''">
+                            <td class="py-4 px-6 tracking-tight">{{ row.time }}</td>
+                            <td class="py-4 px-6 font-black text-indigo-600">{{ row.course }}</td>
+                            <td class="py-4 px-6">
+                               <span class="px-2 py-0.5 rounded uppercase text-[0.6rem] font-black" :class="row.type === 'TD' ? 'bg-emerald-50 text-emerald-600' : 'bg-indigo-500 text-white'">{{ row.type }}</span>
+                            </td>
+                            <td class="py-4 px-6 text-center">
+                               <button @click="handleRowAction(row.action)" class="text-[0.65rem] font-black uppercase text-indigo-600 tracking-widest hover:underline">{{ row.action }}</button>
+                            </td>
+                         </tr>
+                      </tbody>
+                   </table>
+                </div>
+
+                <div v-if="msg.type === 'conflicts'" class="flex gap-2">
+                   <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-[0.65rem] font-black px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-100 flex items-center gap-2 transition-all uppercase tracking-widest">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2v20M2 12h20"/></svg>
+                      Auto-Resolve Both
+                   </button>
+                   <button class="bg-white hover:bg-slate-50 border border-slate-200 text-slate-500 text-[0.65rem] font-black px-6 py-2.5 rounded-xl transition-all uppercase tracking-widest">
+                      Ignore Conflicts
+                   </button>
+                </div>
+              </div>
+           </div>
+        </template>
+      </div>
+
+      <!-- Thinking State -->
+      <div v-if="loading" class="flex gap-4">
+        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg animate-pulse">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72l-1.41 1.41"/></svg>
+        </div>
+        <div class="bg-white rounded-3xl p-6 px-8 border border-slate-100 shadow-sm italic text-slate-400 font-bold text-sm">
+           Thinking...
+        </div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="shrink-0 pb-8 px-8 lg:px-24 space-y-4">
+       <!-- Quick Chips -->
+       <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
+          <button v-for="chip in chips" :key="chip.text" @click="input = chip.text" class="bg-white border border-slate-200 px-5 py-2 rounded-xl text-[0.7rem] font-black text-slate-500 hover:border-indigo-400 hover:text-indigo-600 transition-all flex items-center gap-2 shadow-sm whitespace-nowrap uppercase tracking-widest">
+             <div v-html="chip.icon" class="w-3.5 h-3.5 text-slate-400"></div>
+             {{ chip.text }}
           </button>
-        </form>
-        <div class="mt-3 flex gap-2 overflow-x-auto text-xs pb-1">
-          <button class="badge badge-outline cursor-pointer whitespace-nowrap hover:bg-base-200" @click="input = 'Show Thursday conflicts'">Show Thursday conflicts</button>
-          <button class="badge badge-outline cursor-pointer whitespace-nowrap hover:bg-base-200" @click="input = 'Which teachers have > 8h this week?'">Which teachers have > 8h this week?</button>
-          <button class="badge badge-outline cursor-pointer whitespace-nowrap hover:bg-base-200" @click="input = 'Is room B12 free Tuesday at 10:00?'">Is room B12 free Tuesday at 10:00?</button>
-        </div>
-      </div>
-    </div>
+       </div>
+
+       <!-- Input Bar -->
+       <div class="relative bg-white border border-slate-100 shadow-2xl shadow-indigo-100/30 rounded-3xl p-2 flex items-center">
+          <button class="p-3 text-slate-400 hover:text-indigo-600 transition-colors pl-4">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2.13 2.13 0 1 1-3-3l8.5-8.48"/></svg>
+          </button>
+          <input 
+            v-model="input"
+            @keyup.enter="sendMessage"
+            type="text" 
+            placeholder="Ask ChronoGrid AI to optimize your timetable..." 
+            class="flex-1 bg-transparent border-none py-5 px-4 font-bold text-slate-600 placeholder:text-slate-300 outline-none" 
+          />
+          <button @click="sendMessage" :disabled="!input.trim() || loading" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200 transition-all active:scale-95 ml-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/></svg>
+          </button>
+       </div>
+
+       <div class="text-center">
+          <span class="text-[0.55rem] font-black text-slate-300 uppercase tracking-[0.3em]">Powered by ChronoGrid Neural Engine v2.4</span>
+       </div>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, nextTick } from 'vue'
-import { definePageMeta } from '#imports'
+import { ref, onMounted, nextTick, computed } from 'vue'
+import { definePageMeta, navigateTo, useRoute } from '#imports'
 
 definePageMeta({
   layout: 'dashboard',
   middleware: 'auth'
 })
 
+const route = useRoute()
+const scheduleId = computed(() => route.query.id as string || '')
+
 const input = ref('')
 const loading = ref(false)
-const messages = ref<{role: 'user' | 'model', content: string}[]>([])
+const messages = ref<any[]>([])
 
-// Default to most recent schedule in a real app, hardcoded id or fetched here
-const activeScheduleId = ref('demo-schedule-id') 
+const chips = [
+  { text: 'Show Thursday conflicts', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>` },
+  { text: 'Suggest a room for MATHS-L1 TD', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>` },
+  { text: 'Export PDF for Faculty of Arts', icon: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>` }
+]
+
+onMounted(() => {
+  // Mock Initial State from Image
+  setTimeout(() => {
+    messages.value.push({ 
+      role: 'user', 
+      content: 'Are there any overlapping sessions for Building C on Thursday morning?' 
+    })
+    
+    setTimeout(() => {
+      messages.value.push({ 
+        role: 'model', 
+        type: 'conflicts',
+        content: `I found <span class="text-red-600 font-black">2 critical conflicts</span> in Building C for Thursday, Oct 12th. Both involve Room C-104 between 09:00 and 11:00.`,
+        data: [
+          { time: '09:00 - 10:30', course: 'MATHS-L1', type: 'TD', action: 'REASSIGN' },
+          { time: '09:30 - 11:00', course: 'PHYS-L2', type: 'COURS', action: 'RESOLVE' }
+        ]
+      })
+      scrollToBottom()
+    }, 1000)
+  }, 500)
+})
 
 async function sendMessage() {
   if (!input.value.trim() || loading.value) return
@@ -92,25 +194,58 @@ async function sendMessage() {
   messages.value.push({ role: 'user', content: userText })
   input.value = ''
   loading.value = true
-  
   scrollToBottom()
 
   try {
-    const res = await $fetch('/api/ai/chat', {
+    const res: any = await $fetch('/api/ai/chat', {
       method: 'POST',
       body: {
-        scheduleId: activeScheduleId.value,
+        scheduleId: scheduleId.value,
         messages: messages.value.map(m => ({ role: m.role, content: m.content }))
       }
     })
-    
-    messages.value.push({ role: 'model', content: res.reply })
-  } catch (error: any) {
-    messages.value.push({ role: 'model', content: `Sorry, I encountered an error: ${error.message}` })
+
+    // Smart Parser: Check for JSON block in the AI response
+    let finalContent = res.reply
+    let extractedData = null
+    let type = 'text'
+
+    if (res.reply.includes('{') && res.reply.includes('}')) {
+      try {
+        // Extract JSON from markdown or raw string
+        const jsonMatch = res.reply.match(/\{[\s\S]*\}/)
+        if (jsonMatch) {
+          const parsed = JSON.parse(jsonMatch[0])
+          if (parsed.type === 'conflicts') {
+            type = 'conflicts'
+            finalContent = parsed.content
+            extractedData = parsed.data
+          }
+        }
+      } catch (e) {
+        console.warn('AI returned invalid JSON block:', e)
+      }
+    }
+
+    messages.value.push({ 
+      role: 'model', 
+      type,
+      content: finalContent,
+      data: extractedData
+    })
+  } catch (err: any) {
+    messages.value.push({ 
+      role: 'model', 
+      content: `Neural Engine Error: ${err.message || 'System timeout'}` 
+    })
   } finally {
     loading.value = false
     scrollToBottom()
   }
+}
+
+function handleRowAction(action: string) {
+  alert(`Triggering ${action} logic via Neural Engine...`)
 }
 
 function scrollToBottom() {
@@ -120,3 +255,13 @@ function scrollToBottom() {
   })
 }
 </script>
+
+<style scoped>
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+</style>

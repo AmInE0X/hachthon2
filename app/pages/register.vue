@@ -1,55 +1,67 @@
 <template>
-  <UiAppCard class="mx-auto w-full " bordered>
-    <div class="text-center pb-4">
-      <h2 class="text-3xl font-extrabold text-base-content tracking-tight">Create Account</h2>
-      <p class="mt-2 text-base-content/60">Start building your MVP</p>
+  <div class="w-full">
+    <div class="mb-10 text-left">
+      <h1 class="text-4xl font-black text-slate-800 tracking-tight mb-2">New Identity.</h1>
+      <p class="text-slate-500 font-medium italic">Begin your journey in the optimization matrix.</p>
     </div>
 
-    <form @submit.prevent="handleRegister" class="space-y-4">
+    <form @submit.prevent="handleRegister" class="space-y-6">
       <UiBaseInput 
         v-model="email" 
         type="email" 
-        label="Email address" 
-        placeholder="you@example.com" 
+        label="Professional Email" 
+        placeholder="name@university.edu" 
         required 
         :disabled="loading"
-        :error="submitted && !email ? 'Email is required' : ''"
+        class="font-bold"
       />
       
       <UiBaseInput 
         v-model="password" 
         type="password" 
-        label="Password" 
-        placeholder="••••••••" 
+        label="Secret Key" 
+        placeholder="6+ precise characters" 
         required
         :disabled="loading"
-        :error="submitted && password.length < 6 ? 'Pass must be 6+ chars' : ''"
+        class="font-bold"
       />
 
-      <UiAppButton type="submit" variant="primary" block :loading="loading">
-        Sign up
-      </UiAppButton>
+      <button 
+        type="submit" 
+        :disabled="loading"
+        class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs"
+      >
+        <span v-if="loading" class="loading loading-spinner loading-xs text-white"></span>
+        Generate Account
+      </button>
     </form>
 
-    <div class="divider text-sm my-6">OR</div>
+    <div class="relative my-10">
+      <div class="absolute inset-x-0 top-1/2 h-px bg-slate-100"></div>
+      <div class="relative flex justify-center text-[0.6rem] font-black uppercase tracking-[0.3em] text-slate-300">
+        <span class="bg-white px-4">Verification Layer</span>
+      </div>
+    </div>
 
-    <UiAppButton variant="outline" block :disabled="loading" @click="handleGoogleLogin">
-      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" class="w-5 h-5 mr-2">
-        <path fill="#FFC107" d="M43.611,20.083H42V20H24v8h11.303c-1.649,4.657-6.08,8-11.303,8c-6.627,0-12-5.373-12-12c0-6.627,5.373-12,12-12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C12.955,4,4,12.955,4,24c0,11.045,8.955,20,20,20c11.045,0,20-8.955,20-20C44,22.659,43.862,21.35,43.611,20.083z"/>
-        <path fill="#FF3D00" d="M6.306,14.691l6.571,4.819C14.655,15.108,18.961,12,24,12c3.059,0,5.842,1.154,7.961,3.039l5.657-5.657C34.046,6.053,29.268,4,24,4C16.318,4,9.656,8.337,6.306,14.691z"/>
-        <path fill="#4CAF50" d="M24,44c5.166,0,9.86-1.977,13.409-5.192l-6.19-5.238C29.211,35.091,26.715,36,24,36c-5.202,0-9.619-3.317-11.283-7.946l-6.522,5.025C9.505,39.556,16.227,44,24,44z"/>
-        <path fill="#1976D2" d="M43.611,20.083H42V20H24v8h11.303c-0.792,2.237-2.231,4.166-4.087,5.571c0.001-0.001,0.002-0.001,0.003-0.002l6.19,5.238C36.971,39.205,44,34,44,24C44,22.659,43.862,21.35,43.611,20.083z"/>
+    <button 
+        @click="handleGoogleLogin" 
+        :disabled="loading"
+        class="w-full py-4 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 font-black rounded-2xl transition-all flex items-center justify-center gap-3 uppercase tracking-widest text-[0.65rem]"
+    >
+      <svg viewBox="0 0 48 48" class="w-5 h-5">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.64 24.55c0-1.65-.15-3.23-.42-4.75H24v9.06h12.7c-.55 2.87-2.16 5.3-4.59 6.93l7.98 6.19c4.66-4.29 7.55-10.61 7.55-17.43z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.98-6.19c-2.21 1.48-5.04 2.35-7.91 2.35-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
       </svg>
       Sign up with Google
-    </UiAppButton>
+    </button>
 
-    <template #actions>
-      <div class="w-full text-center text-sm pt-4 border-t border-base-200 mt-2">
-        Already have an account? 
-        <NuxtLink to="/login" class="text-primary font-semibold hover:underline">Sign in</NuxtLink>
-      </div>
-    </template>
-  </UiAppCard>
+    <p class="mt-10 text-center text-xs font-bold text-slate-400">
+      Have a key? 
+      <NuxtLink to="/login" class="text-indigo-600 font-black hover:underline ml-1">Restore Session</NuxtLink>
+    </p>
+  </div>
 </template>
 
 <script setup lang="ts">

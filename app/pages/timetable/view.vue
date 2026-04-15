@@ -1,160 +1,142 @@
 <template>
-  <div class="flex flex-col h-full bg-[#f8fafc] p-6 lg:p-8 overflow-y-auto">
-    <!-- Header Row -->
-    <div class="flex justify-between items-center mb-6">
-      <div class="flex items-center gap-2 text-sm font-bold">
-        <span class="text-slate-400 cursor-pointer hover:text-indigo-600" @click="navigateTo('/timetable')">Timetable</span>
-        <span class="text-slate-300">/</span>
-        <span v-if="selectionId && selectedItemName" class="text-slate-400 capitalize">{{ viewPerspective }}</span>
-        <span v-if="selectionId && selectedItemName" class="text-slate-300">/</span>
-        <span class="text-indigo-600 font-black">{{ selectedItemName || 'Global View' }}</span>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="relative">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
-          <input 
-            v-model="searchQuery"
-            type="text" 
-            placeholder="Search course or teacher..." 
-            class="pl-9 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-indigo-100 w-64 text-slate-900 font-bold placeholder-slate-400" 
-          />
+  <div class="flex flex-col h-screen bg-[#F8FAFC] overflow-hidden">
+    <!-- Top Action Bar -->
+    <div class="bg-white border-b border-slate-200 px-8 py-4 flex items-center justify-between shrink-0 z-50">
+      <div class="flex items-center gap-6">
+        <div>
+          <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Global Perspective</div>
+          <div class="bg-slate-100 p-1 rounded-xl flex">
+            <button 
+              v-for="mode in ['all', 'group', 'teacher', 'room']" 
+              :key="mode"
+              @click="viewPerspective = (mode as any)"
+              class="px-5 py-1.5 rounded-lg text-xs font-black transition-all uppercase tracking-widest"
+              :class="viewPerspective === mode ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-600'"
+            >
+              {{ mode }}
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
 
-    <!-- Filter & Controls Toolbar -->
-    <div class="bg-indigo-50/50 p-2 rounded-2xl mb-6 ">
-      <div class="bg-indigo-600 rounded-xl p-1 inline-flex mb-3 ml-2 mt-2 shadow-sm">
-        <button 
-          v-for="mode in ['all', 'group', 'teacher', 'room']" 
-          :key="mode"
-          @click="viewPerspective = mode"
-          class="px-6 py-1.5 rounded-lg text-xs font-bold transition-all uppercase tracking-widest"
-          :class="viewPerspective === mode ? 'bg-indigo-500 text-white shadow-md' : 'text-indigo-200 hover:text-white'"
-        >
-          By {{ mode }}
-        </button>
-      </div>
-
-      <div class="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-[#f1f5f9] ">
-        <div class="flex items-center gap-6">
-          <div class="flex items-center gap-3" v-if="viewPerspective !== 'all'">
-            <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest pl-2">Current {{ viewPerspective }}</span>
-            <select v-model="selectionId" class="text-sm font-bold text-slate-900 border border-slate-200 rounded-lg px-3 py-1.5 bg-white cursor-pointer hover:bg-slate-50 outline-none focus:ring-4 focus:ring-indigo-50 min-w-[200px]">
-              <option value="">Select {{ viewPerspective }}</option>
+        <div v-if="viewPerspective !== 'all'">
+            <div class="text-[0.6rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-1">Target Selection</div>
+            <select v-model="selectionId" class="bg-slate-50 border-none rounded-xl px-4 py-2 text-xs font-black text-slate-700 outline-none focus:ring-2 focus:ring-indigo-100 min-w-[200px] appearance-none cursor-pointer">
+              <option value="">Select {{ viewPerspective }}...</option>
               <option v-for="item in selectionList" :key="item.id" :value="item.id">
-                {{ item.name || item.full_name || item.code }}
+                {{ (item as any).name || (item as any).full_name || (item as any).code }}
               </option>
             </select>
-          </div>
-          
-          <div class="flex items-center gap-3">
-            <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest pl-1">Target Schedule</span>
-            <div class="flex items-center border border-slate-200 rounded-lg bg-white overflow-hidden shadow-sm mx-1">
-              <span class="px-4 py-1.5 text-xs font-bold text-indigo-600">{{ timetableStore.currentSchedule?.name || 'Loading...' }}</span>
-            </div>
-          </div>
         </div>
+      </div>
 
-        <div class="flex items-center gap-3">
-          <button @click="navigateTo('/conflicts?id=' + scheduleId)" class="btn bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm gap-2 px-5 min-h-0 h-10 rounded-lg font-bold">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-            Review Conflicts
-          </button>
-          <button @click="navigateTo('/data')" class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none min-h-0 h-10 gap-2 px-6 mr-3 shadow-md shadow-indigo-200 rounded-lg font-bold">
-            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-            Edit Base Data
-          </button>
+      <div class="flex items-center gap-4">
+        <div class="relative">
+           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+           <input type="text" v-model="searchQuery" placeholder="Filter neural grid..." class="bg-slate-100 border-none rounded-xl py-2 pl-9 pr-4 text-xs font-bold text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-100 w-64" />
         </div>
+        <button @click="navigateTo('/admin')" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white hover:bg-slate-800 transition-colors shadow-lg">
+             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </button>
       </div>
     </div>
 
-    <!-- Grid Container -->
-    <div v-if="timetableStore.loading" class="flex flex-col justify-center items-center h-96 bg-white rounded-3xl border border-slate-100 shadow-sm">
-      <span class="loading loading-ring loading-lg text-indigo-600 mb-4"></span>
-      <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Compiling Neural Grid...</p>
-    </div>
-    <div v-else-if="!scheduleId" class="flex flex-col justify-center items-center h-96 bg-white rounded-3xl border border-slate-100 shadow-sm gap-4">
-      <div class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center text-slate-300">
-          <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-      </div>
-      <p class="text-slate-500 font-black uppercase tracking-widest text-sm">No schedule selection detected</p>
-      <button class="btn bg-indigo-600 text-white border-none px-8 font-black rounded-xl hover:bg-indigo-700" @click="navigateTo('/timetable')">Select Schedule</button>
-    </div>
-    <div v-else class="flex-1 bg-white rounded-3xl shadow-sm border border-[#f1f5f9] overflow-hidden flex flex-col relative pb-32">
-      <div class="flex-1 overflow-auto" ref="gridContainer">
-        <Grid 
-          :sessions="filteredSessions" 
-          :timeslots="entitiesStore.timeslots" 
-          :days="['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']"
-          @move-session="handleMoveSession"
-        />
-      </div>
-      
-      <!-- Purple Floating AI Button -->
-      <button class="absolute right-6 bottom-36 w-14 h-14 bg-indigo-500 hover:bg-indigo-600 rounded-2xl shadow-xl shadow-indigo-200 text-white flex items-center justify-center transition-transform hover:scale-105 z-20" @click="navigateTo('/conflicts?id=' + scheduleId)">
-        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-      </button>
+    <!-- Main Table Container -->
+    <div class="flex-1 overflow-auto relative no-scrollbar" id="grid-container">
+      <table class="w-full border-separate border-spacing-0 table-fixed min-w-[1200px]">
+        <thead>
+          <tr class="sticky top-0 z-40">
+            <!-- Top-Left Corner Cell -->
+            <th class="sticky left-0 top-0 z-50 bg-white border-b border-r border-slate-200 w-24 h-16">
+                 <div class="flex flex-col items-center justify-center text-[0.55rem] font-black text-slate-300 uppercase tracking-widest leading-none">
+                     <span>Time</span>
+                     <div class="h-px bg-slate-100 w-8 my-2"></div>
+                     <span>Day</span>
+                 </div>
+            </th>
+            <!-- Day Headers -->
+            <th 
+              v-for="day in days" 
+              :key="day" 
+              class="bg-white border-b border-slate-200 h-16 px-6 text-left transition-colors"
+            >
+              <div class="flex items-center gap-3">
+                 <div class="w-1.5 h-6 bg-indigo-600 rounded-full"></div>
+                 <div>
+                    <span class="block text-[0.6rem] font-black text-slate-400 uppercase tracking-widest leading-none mb-1">Academic</span>
+                    <span class="text-xl font-black text-slate-800 uppercase tracking-tight leading-none">{{ day }}</span>
+                 </div>
+              </div>
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr v-for="slot in timeslots" :key="slot.id" class="group">
+            <!-- Time Sidebar (Sticky Left) -->
+            <td class="sticky left-0 z-30 bg-white border-r border-slate-200 p-4 h-32 group-hover:bg-slate-50 transition-colors">
+               <div class="flex flex-col items-center justify-center h-full">
+                  <span class="text-sm font-black text-slate-800 leading-none mb-1">{{ slot.start_time.substring(0, 5) }}</span>
+                  <div class="w-px h-4 bg-slate-100 my-1"></div>
+                  <span class="text-[0.65rem] font-bold text-slate-400 leading-none">{{ slot.end_time.substring(0, 5) }}</span>
+                  <span class="mt-3 px-2 py-0.5 bg-slate-100 rounded text-[0.5rem] font-black text-slate-400 uppercase tracking-widest">S{{ slot.slot_index + 1 }}</span>
+               </div>
+            </td>
 
-      <!-- Bottom Stats Bar -->
-      <div class="absolute bottom-0 inset-x-0 bg-transparent p-6 pointer-events-none flex gap-4 items-end">
-        
-        <div class="pointer-events-auto bg-white border border-indigo-100 rounded-2xl p-4 flex flex-col justify-between w-52 shadow-xl shadow-indigo-100/50">
-          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Active Sessions</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none h-8 overflow-hidden block">{{ filteredSessions.length }}</span>
-            <span class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Count</span>
-          </div>
-        </div>
+            <!-- Cells -->
+            <td 
+              v-for="day in days" 
+              :key="day" 
+              class="border-b border-slate-100 p-3 h-32 relative group-hover:bg-slate-50 transition-all overflow-hidden"
+            >
+                <div v-if="getSessionsFor(day, slot.id).length > 0" class="flex flex-col gap-2 h-full">
+                   <div 
+                      v-for="session in getSessionsFor(day, slot.id)" 
+                      :key="session.id"
+                      class="flex-1 bg-white border border-slate-200 rounded-2xl p-4 shadow-sm hover:shadow-xl hover:border-indigo-200 transition-all transform hover:-translate-y-1 group/card cursor-pointer flex flex-col justify-between overflow-hidden relative"
+                   >
+                        <!-- Type Indicator Background -->
+                        <div class="absolute -right-4 -bottom-4 w-16 h-16 opacity-5 rotate-12 transition-transform group-hover/card:scale-110">
+                             <svg v-if="session.type === 'lecture'" xmlns="http://www.w3.org/2000/svg" class="w-full h-full" viewBox="0 0 24 24" fill="currentColor"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3.5A1.5 1.5 0 0 0 18.5 2h-12A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M6.5 17h13.5v2.5a1 1 0 0 1-1 1H6.5a2.5 2.5 0 0 1 0-5z"/></svg>
+                             <svg v-else xmlns="http://www.w3.org/2000/svg" class="w-full h-full" viewBox="0 0 24 24" fill="currentColor"><path d="M22 19V5a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2zM7 16l-4-4 4-4m10 8l4-4-4-4m-6 10l2-12"/></svg>
+                        </div>
 
-        <div class="pointer-events-auto bg-white border border-slate-100 rounded-2xl p-4 flex flex-col justify-between w-52 shadow-sm">
-          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Total Weekly Load</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none h-8 overflow-hidden block">{{ (filteredSessions.length * 1.5).toFixed(1) }}</span>
-            <span class="text-[0.65rem] font-bold text-slate-400">Hours</span>
-          </div>
-        </div>
+                        <div>
+                            <div class="flex items-center justify-between gap-2 mb-2">
+                                <span class="text-[0.6rem] font-black uppercase tracking-widest" :class="session.type === 'lecture' ? 'text-emerald-500' : 'text-indigo-500'">{{ session.type }}</span>
+                                <div class="w-2 h-2 rounded-full" :class="session.type === 'lecture' ? 'bg-emerald-400' : 'bg-indigo-400'"></div>
+                            </div>
+                            <h4 class="text-sm font-black text-slate-800 tracking-tight leading-tight line-clamp-2">
+                                {{ session.course?.name }} 
+                                <span class="text-slate-300 font-bold ml-1">{{ session.course?.code }}</span>
+                            </h4>
+                        </div>
 
-        <div class="pointer-events-auto bg-red-50/50 border border-red-100 rounded-2xl p-4 flex flex-col justify-between w-52 shadow-sm">
-          <span class="text-[0.6rem] font-bold text-red-500 uppercase tracking-widest">Security Audit</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-red-600 tracking-tight leading-none h-8 overflow-hidden block">
-              {{ conflictStore.conflicts.filter(c => !c.resolved).length }}
-            </span>
-            <span class="text-[0.65rem] font-bold text-red-400 uppercase tracking-widest">Conflicts</span>
-          </div>
-        </div>
-
-        <div class="pointer-events-auto bg-white border border-slate-100 rounded-2xl p-4 flex flex-col justify-between w-52 shadow-sm">
-          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Slot Utilization</span>
-          <div class="mt-2 flex items-baseline gap-2">
-            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none h-8 overflow-hidden block">{{ utilization }}%</span>
-            <span class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-widest">Ratio</span>
-          </div>
-        </div>
-
-        <div class="flex-1"></div>
-
-        <div class="pointer-events-auto flex flex-col gap-3">
-           <button @click="exportToPDF" class="btn bg-slate-800 hover:bg-slate-900 border-none text-white shadow-xl shadow-slate-200 min-h-0 h-14 px-8 rounded-2xl font-black tracking-widest text-xs uppercase">
-            Export Intelligence
-          </button>
-        </div>
-
-      </div>
+                        <div class="mt-3 flex items-center justify-between border-t border-slate-50 pt-3">
+                             <div class="flex items-center gap-1.5 min-w-0">
+                                <div class="w-6 h-6 rounded bg-slate-100 flex items-center justify-center text-[0.6rem] font-black text-slate-400 shrink-0">
+                                    {{ session.teacher?.full_name.substring(0, 1) }}
+                                </div>
+                                <span class="text-[0.65rem] font-bold text-slate-500 truncate">{{ session.teacher?.full_name }}</span>
+                             </div>
+                             <span class="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded text-[0.6rem] font-black uppercase tracking-tight border border-indigo-100 shrink-0">
+                                 {{ session.room?.code }}
+                             </span>
+                        </div>
+                   </div>
+                </div>
+                <!-- Drop Hover Effect Placeholder -->
+                <div v-else class="absolute inset-4 border-2 border-dashed border-slate-100 rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity"></div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted, watch } from 'vue'
-import { useRoute } from 'vue-router'
-import { useTimetableStore } from '~/stores/timetable'
-import { useEntitiesStore } from '~/stores/entities'
-import { useConflictsStore } from '~/stores/conflicts'
-import { useExport } from '~/composables/useExport'
-import Grid from '~/components/timetable/Grid.vue'
-import { definePageMeta, useSupabaseClient, navigateTo } from '#imports'
+import { ref, watch, onMounted, computed } from 'vue'
+import { definePageMeta, useSupabaseClient, navigateTo, useRoute } from '#imports'
+import { useTimetableStore } from '~~/app/stores/timetable'
 
 definePageMeta({
   layout: 'dashboard',
@@ -162,119 +144,102 @@ definePageMeta({
 })
 
 const route = useRoute()
+const scheduleId = computed(() => route.query.id as string || '')
 const timetableStore = useTimetableStore()
-const entitiesStore = useEntitiesStore()
-const conflictStore = useConflictsStore()
-const { exportPDF } = useExport()
+const supabase = useSupabaseClient()
 
-const scheduleId = computed(() => route.query.id as string)
-
-const viewPerspective = ref<'group' | 'teacher' | 'room' | 'all'>('all')
-const selectionId = ref('')
 const searchQuery = ref('')
-const gridContainer = ref<HTMLElement | null>(null)
+const viewPerspective = ref<'all' | 'teacher' | 'room' | 'group'>('all')
+const selectionId = ref('')
+const selectionList = ref<any[]>([])
+
+const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const timeslots = ref<any[]>([])
 
 onMounted(async () => {
-  await entitiesStore.fetchAll()
   if (scheduleId.value) {
-    await Promise.all([
-      timetableStore.fetchSchedule(scheduleId.value),
-      conflictStore.fetchConflicts(scheduleId.value)
-    ])
+    await timetableStore.fetchSchedule(scheduleId.value)
+  }
+  const { data } = await supabase.from('timeslots').select('*').order('day').order('slot_index')
+  // We only need the unique slot_indices for the rows, assuming same for all days
+  const uniqueSlots = []
+  const seen = new Set()
+  if (data) {
+    for (const s of data) {
+       if (!seen.has(s.slot_index)) {
+          uniqueSlots.push(s)
+          seen.add(s.slot_index)
+       }
+    }
+  }
+  timeslots.value = uniqueSlots.sort((a,b) => a.slot_index - b.slot_index)
+})
+
+watch(viewPerspective, async (newVal) => {
+  selectionId.value = ''
+  if (newVal === 'all') {
+    selectionList.value = []
+  } else {
+    const table = newVal === 'group' ? 'groups' : (newVal === 'teacher' ? 'teachers' : 'rooms')
+    const { data } = await (supabase.from(table) as any).select('*').order(newVal === 'teacher' ? 'full_name' : 'code')
+    selectionList.value = data || []
   }
 })
 
-// Reset selection when perspective changes
-watch(viewPerspective, () => {
-  selectionId.value = ''
-})
+const getSessionsFor = (day: string, slotId: string) => {
+    let list = timetableStore.sessions.filter(s => s.timeslot?.day === day && s.timeslot?.slot_index === timeslots.value.find(t => t.id === slotId)?.slot_index)
+    
+    if (viewPerspective.value === 'teacher' && selectionId.value) {
+        list = list.filter(s => s.teacher_id === selectionId.value)
+    } else if (viewPerspective.value === 'room' && selectionId.value) {
+        list = list.filter(s => s.room_id === selectionId.value)
+    } else if (viewPerspective.value === 'group' && selectionId.value) {
+        list = list.filter(s => s.group_id === selectionId.value)
+    }
 
-const selectionList = computed(() => {
-  if (viewPerspective.value === 'group') return entitiesStore.groups
-  if (viewPerspective.value === 'teacher') return entitiesStore.teachers
-  if (viewPerspective.value === 'room') return entitiesStore.rooms
-  return []
-})
+    if (searchQuery.value) {
+        const q = searchQuery.value.toLowerCase()
+        list = list.filter(s => 
+            s.course?.name.toLowerCase().includes(q) || 
+            s.course?.code.toLowerCase().includes(q) || 
+            s.teacher?.full_name.toLowerCase().includes(q)
+        )
+    }
+    return list
+}
 
 const selectedItemName = computed(() => {
-  if (viewPerspective.value === 'all' || !selectionId.value) return null
-  const list = selectionList.value as any[]
-  const item = list.find(it => it.id === selectionId.value)
-  return item ? (item.name || item.full_name || item.code) : null
+    if (!selectionId.value) return ''
+    const item = selectionList.value.find(i => i.id === selectionId.value)
+    return item ? (item.name || item.full_name || item.code) : ''
 })
 
-const filteredSessions = computed(() => {
-  let s = timetableStore.sessions
-  
-  // Perspective Filter
-  if (selectionId.value && viewPerspective.value !== 'all') {
-    if (viewPerspective.value === 'group') s = s.filter(x => x.group_id === selectionId.value)
-    else if (viewPerspective.value === 'teacher') s = s.filter(x => x.teacher_id === selectionId.value)
-    else if (viewPerspective.value === 'room') s = s.filter(x => x.room_id === selectionId.value)
-  }
-
-  // Search Filter
-  if (searchQuery.value) {
-    const q = searchQuery.value.toLowerCase()
-    s = s.filter(x => {
-        return x.course?.name?.toLowerCase().includes(q) || 
-               x.course?.code?.toLowerCase().includes(q) || 
-               x.teacher?.full_name?.toLowerCase().includes(q)
-    })
-  }
-  
-  return s
-})
-
-const utilization = computed(() => {
-  if (filteredSessions.value.length === 0) return 0
-  // Standard academic week has 30 slots (6 slots * 5 days)
-  const ratio = (filteredSessions.value.length / 30) * 100
-  return Math.min(Math.round(ratio), 100)
-})
-
-async function handleMoveSession({ sessionId, newSlotId, day }: { sessionId: string, newSlotId: string, day: string }) {
-  try {
-    const supabase = useSupabaseClient()
-    const { error } = await (supabase.from('sessions') as any).update({ timeslot_id: newSlotId }).eq('id', sessionId)
-    
-    if (error) throw error
-
-    // Optimistic UI update
-    const currentSession = timetableStore.sessions.find(s => s.id === sessionId)
-    if (currentSession) {
-        timetableStore.updateSessionLocally(sessionId, newSlotId, currentSession.room_id!)
-    }
-    
-    // Re-fetch conflicts for the real deal
-    await conflictStore.fetchConflicts(scheduleId.value)
-  } catch (err) {
-    console.error('Failed to move session:', err)
-    alert('Failed to update session. Please check your connection.')
-  }
-}
-
-function exportToPDF() {
-  if (gridContainer.value) {
-    exportPDF(gridContainer.value, `timetable_${viewPerspective.value}_${selectedItemName.value || 'global'}.pdf`)
-  }
-}
 </script>
 
 <style scoped>
-/* Scoped styles for grid refinements */
-::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
-::-webkit-scrollbar-track {
-  background: #f1f5f9;
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
-::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
-  border-radius: 4px;
+
+td, th {
+    padding: 0;
 }
-::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+
+table {
+    border-collapse: separate;
+}
+
+/* Ensure sticky elements work with background colors */
+.sticky {
+  background-clip: padding-box;
+}
+
+/* Custom group hover effect for table rows */
+tr:hover td.sticky {
+    background-color: #f8fafc;
 }
 </style>

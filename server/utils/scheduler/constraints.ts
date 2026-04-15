@@ -23,12 +23,12 @@ export function checkGroupConflict(sessions: Session[], newSession: Partial<Sess
 }
 
 export function checkRoomType(room: Room, sessionType: SessionType): boolean {
-  const typeMap: Record<SessionType, RoomType> = {
-    lecture: 'amphitheatre', 
-    td: 'classroom', 
-    tp: 'lab'
+  if (sessionType === 'lecture') {
+    return room.type === 'amphitheatre' || room.type === 'classroom'
   }
-  return room.type === typeMap[sessionType]
+  if (sessionType === 'td') return room.type === 'classroom'
+  if (sessionType === 'tp') return room.type === 'lab'
+  return false
 }
 
 export function getTeacherWeeklyHours(sessions: Session[], teacherId: string): number {

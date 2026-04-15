@@ -22,21 +22,22 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
     return await cache.getItem(cacheKey);
   }
 
+  // VALID MODELS: gemini-1.5-flash, gemini-1.5-pro
   const response = await $fetch<any>(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: {
-      systemInstruction: {
+      system_instruction: {
         parts: [{ text: systemPrompt }]
       },
       contents: [
         { parts: [{ text: userPrompt }] }
       ],
       generationConfig: {
-        temperature: 0.7,
-        maxOutputTokens: 500
+        temperature: 0.2, // Lowered for more precise scheduling logic
+        maxOutputTokens: 1000
       }
     }
   });

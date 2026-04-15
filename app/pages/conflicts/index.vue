@@ -185,6 +185,7 @@ definePageMeta({
 const route = useRoute()
 const scheduleId = computed(() => route.query.id as string)
 
+const supabase = useSupabaseClient()
 const conflictStore = useConflictsStore()
 const timetableStore = useTimetableStore()
 
@@ -194,6 +195,20 @@ const activeTab = ref('all')
 const searchQuery = ref('')
 const aiSolutions = ref<Record<string, any[]>>({})
 
+const channel = ref<any>(null)
+
+async function setupRealtime() {
+  if (!scheduleId.value) return
+  channel.value = supabase.channel('conflicts-sync')
+    .on('postgres_changes', { 
+        event: '*', 
+        schema: 'public', 
+        table: 'conflicts',
+        filter: `schedule_id=eq.${scheduleId.value}`
+    }, () => conflictStore.fetchConflicts(scheduleId.value!))
+    .subscribe()
+}
+
 onMounted(async () => {
   if (!scheduleId.value) return
   loading.value = true
@@ -202,6 +217,13 @@ onMounted(async () => {
     timetableStore.fetchSchedule(scheduleId.value)
   ])
   loading.value = false
+  setupRealtime()
+})
+
+onUnmounted(() => {
+  if (channel.value) {
+    supabase.removeChannel(channel.value)
+  }
 })
 
 const errorCount = computed(() => conflictStore.conflicts.filter(c => c.severity === 'error' && !c.resolved).length)
@@ -233,37 +255,59 @@ function getSession(id: string) {
 
 async function getAiFix(conflict: any) {
   loadingAi.value = conflict.id
-  // Simulate AI Processing time
-  await new Promise(r => setTimeout(r, 1500))
   
-  // In a real app, this would call /api/schedule/ai-suggest
-  aiSolutions.value[conflict.id] = [
-    { 
-      title: 'Optimal Relocation', 
-      description: 'Move this session to Room 402 on Tuesday at 14:00. It resolves the teacher overlap and is within the same building.',
-      confidence: 98,
-      newTimeslot: 'ts-01',
-      newRoom: 'rm-01'
-    },
-    { 
-      title: 'Time Shift', 
-      description: 'Reschedule to Friday 08:00. Room remains the same. No student commute changes.',
-      confidence: 84,
-      newTimeslot: 'ts-02',
-      newRoom: 'rm-02'
-    }
-  ]
-  loadingAi.value = null
+  try {
+    const affectedSessions = conflict.session_ids.map((id: string) => {
+      const s = getSession(id)
+      return { id, course: s?.course?.name, teacher: s?.teacher?.full_name }
+    })
+
+    const solutions: any = await $fetch('/api/schedule/ai-suggest', {
+      method: 'POST',
+      body: {
+        scheduleId: scheduleId.value,
+        conflictDescription: conflict.description,
+        affectedSessions
+      }
+    })
+    
+    aiSolutions.value[conflict.id] = solutions
+  } catch (err) {
+    console.error('AI Fix error:', err)
+  } finally {
+    loadingAi.value = null
+  }
 }
 
 async function resolveManually(id: string) {
   await conflictStore.resolveConflict(id)
 }
 
-function applySolution(conflictId: string, solution: any) {
-  // logic to update session and resolve conflict
-  alert(`Applying: ${solution.title}`)
-  conflictStore.resolveConflict(conflictId)
+async function applySolution(conflictId: string, solution: any) {
+  const sessionId = solution.sessionId
+  const newRoomId = solution.newRoomId
+  const newTimeslotId = solution.newTimeslotId
+
+  try {
+    // 1. Update the session in database
+    const { error: sessError } = await (supabase.from('sessions') as any)
+      .update({ room_id: newRoomId, timeslot_id: newTimeslotId })
+      .eq('id', sessionId)
+    
+    if (sessError) throw sessError
+
+    // 2. Resolve the conflict
+    await conflictStore.resolveConflict(conflictId)
+    
+    // 3. Cleanup local state
+    delete aiSolutions.value[conflictId]
+    
+    // 4. Refresh timetable store to reflect the move
+    await timetableStore.fetchSchedule(scheduleId.value)
+    
+  } catch (err: any) {
+    alert(`Resolution failed: ${err.message}`)
+  }
 }
 </script>
 

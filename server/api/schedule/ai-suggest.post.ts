@@ -1,26 +1,70 @@
+import { serverSupabaseClient } from '#supabase/server'
+
 export default defineEventHandler(async (event) => {
   const body = await readBody(event)
-  const config = useRuntimeConfig()
+  const supabase = await serverSupabaseClient(event)
   
-  const prompt = `You are a university timetable optimizer.
-A scheduling conflict was detected: ${body.conflictDescription}
-Affected sessions: ${JSON.stringify(body.affectedSessions, null, 2)}
-Available timeslots: ${JSON.stringify(body.availableSlots, null, 2)}
-Available rooms: ${JSON.stringify(body.availableRooms, null, 2)}
+  // 1. Fetch Real-time Availability Context
+  const [sessionsRes, roomsRes, slotsRes] = await Promise.all([
+    supabase.from('sessions').select('room_id, timeslot_id').eq('schedule_id', body.scheduleId),
+    supabase.from('rooms').select('*').limit(50),
+    supabase.from('timeslots').select('*').limit(50)
+  ])
 
-Suggest exactly 3 alternative assignments to resolve this conflict.
-Return ONLY a valid JSON array with no preamble:
+  const sessions = (sessionsRes.data || []) as any[]
+  const rooms = (roomsRes.data || []) as any[]
+  const slots = (slotsRes.data || []) as any[]
+
+  // Create availability map
+  const occupied = new Set(sessions.map(s => `${s.room_id}-${s.timeslot_id}`))
+  const availableSlots = []
+  
+  for (const r of rooms) {
+    for (const s of slots) {
+      if (!occupied.has(`${r.id}-${s.id}`)) {
+        availableSlots.push({ 
+          roomId: r.id, 
+          slotId: s.id, 
+          roomCode: r.code, 
+          type: r.type,
+          day: s.day, 
+          time: `${s.start_time.substring(0, 5)}-${s.end_time.substring(0, 5)}`
+        })
+      }
+      if (availableSlots.length > 15) break // Cap for context size
+    }
+    if (availableSlots.length > 15) break
+  }
+
+  // 2. Focused Suggestion Prompt
+  const prompt = `You are a university timetable optimizer.
+CONFLICT: ${body.conflictDescription}
+AFFECTED SESSIONS: ${JSON.stringify(body.affectedSessions)}
+TOP AVAILABLE SLOTS: ${JSON.stringify(availableSlots)}
+
+Suggest exactly 2 alternative assignments to resolve this conflict.
+Return ONLY a valid JSON array using this exact structure:
 [
-  { "sessionId": "...", "newTimeslotId": "...", "newRoomId": "...", "reason": "short reason" },
-  ...
+  { 
+    "sessionId": "...", 
+    "newTimeslotId": "...", 
+    "newRoomId": "...", 
+    "title": "Short title (e.g. Optimal Relocation)",
+    "description": "Clear explanation of why this works",
+    "confidence": 95
+  }
 ]`
 
-  const response: any = await $fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${config.geminiApiKey}`, {
-    method: 'POST',
-    body: { contents: [{ parts: [{ text: prompt }] }] }
-  })
-  
-  const text = response.candidates[0].content.parts[0].text
-  const clean = text.replace(/```json|```/g, '').trim()
-  return JSON.parse(clean)
+  try {
+    const reply = await callAI("You are an expert scheduling engineer.", prompt, false)
+    // Extract JSON from markdown if AI wraps it
+    const jsonMatch = reply.match(/\[[\s\S]*\]/)
+    if (jsonMatch) {
+      return JSON.parse(jsonMatch[0])
+    }
+    return []
+  } catch (error) {
+    console.error('AI Suggestion error:', error)
+    return []
+  }
 })

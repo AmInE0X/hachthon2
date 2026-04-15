@@ -235,6 +235,9 @@ watch(() => scheduler.progress.value.length, async () => {
 
 async function runGeneration() {
   await scheduler.generate(form.value)
+  if (scheduler.result.value?.schedule?.id) {
+    navigateTo(`/timetable/view?id=${scheduler.result.value.schedule.id}`)
+  }
 }
 </script>
 <style></style>

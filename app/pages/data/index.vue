@@ -46,6 +46,13 @@
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Unique Code</label>
             <input v-model="facultyForm.code" type="text" placeholder="e.g. CS" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 uppercase text-slate-900" required />
           </div>
+          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <p class="text-xs font-black text-red-700 tracking-tight">{{ formError }}</p>
+          </div>
+
           <div class="md:col-span-2 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
@@ -67,6 +74,13 @@
                 <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
             </select>
           </div>
+          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <p class="text-xs font-black text-red-700 tracking-tight">{{ formError }}</p>
+          </div>
+
           <div class="md:col-span-2 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
@@ -121,6 +135,27 @@
              <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Max Hours / Week</label>
              <input v-model.number="teacherForm.max_hours_per_week" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
           </div>
+          <div class="md:col-span-2 space-y-3">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Assign Primary Subjects</label>
+             <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-100 max-h-[200px] overflow-y-auto">
+                <label v-for="course in courses" :key="course.id" class="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl cursor-pointer hover:border-indigo-200 transition-all group">
+                   <input type="checkbox" :value="course.id" v-model="teacherForm.courseIds" class="checkbox checkbox-xs checkbox-primary rounded-md border-slate-300" />
+                   <div class="min-w-0">
+                      <p class="text-[0.65rem] font-black text-slate-800 truncate">{{ course.name }}</p>
+                      <p class="text-[0.5rem] font-bold text-slate-400 uppercase tracking-widest">{{ course.code }}</p>
+                   </div>
+                </label>
+             </div>
+             <p class="text-[0.6rem] text-slate-400 font-medium italic">Selecting subjects will automatically assign this professor to all groups in those course levels.</p>
+          </div>
+
+          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <p class="text-xs font-black text-red-700 tracking-tight">{{ formError }}</p>
+          </div>
+
           <div class="md:col-span-2 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
@@ -183,6 +218,13 @@
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Location / Campus</label>
             <input v-model="buildingForm.location" type="text" placeholder="e.g. North Campus" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" />
           </div>
+          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <p class="text-xs font-black text-red-700 tracking-tight">{{ formError }}</p>
+          </div>
+
           <div class="md:col-span-2 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
@@ -216,6 +258,13 @@
             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Student Capacity</label>
             <input v-model.number="roomForm.capacity" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 font-bold text-slate-900" required />
           </div>
+          <div v-if="formError" class="md:col-span-full bg-red-50 border border-red-100 rounded-2xl p-4 flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
+            <div class="w-8 h-8 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </div>
+            <p class="text-xs font-black text-red-700 tracking-tight">{{ formError }}</p>
+          </div>
+
           <div class="md:col-span-2 pt-4">
             <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2 uppercase tracking-widest text-xs">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
@@ -243,6 +292,7 @@ const departments = ref<any[]>([])
 const levels = ref<any[]>([])
 const buildings = ref<any[]>([])
 const activeMode = ref('faculty')
+const formError = ref<string | null>(null)
 
 const modes = [
   { id: 'faculty', label: 'Faculty', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.58 2.387a.75.75 0 0 1 .84 0l8.25 5.25a.75.75 0 0 1 .156 1.056l-1.5 1.5a.75.75 0 1 1-1.06-1.06l.722-.722L12 4.07 5.012 8.511l.722.722a.75.75 0 1 1-1.06 1.06l-1.5-1.5a.75.75 0 0 1 .156-1.056l8.25-5.25Z" /><path d="M5.027 10.5h13.946l-.75 1.125a.75.75 0 0 1-1.25 0l-1.477-2.214-2.25 3.374a.75.75 0 0 1-1.25 0l-2.25-3.374-2.25 3.374a.75.75 0 0 1-1.25 0L5.027 10.5Z" /><path d="M3.75 12a.75.75 0 0 1 .75.75v6.75h15V12.75a.75.75 0 0 1 1.5 0v6.75a1.5 1.5 0 0 1-1.5 1.5H4.5a1.5 1.5 0 0 1-1.5-1.5v-6.75a.75.75 0 0 1 .75-.75Z" /></svg>` },
@@ -263,7 +313,7 @@ const getActiveModeIcon = computed(() => {
 const facultyForm = ref({ name: '', code: '' })
 const levelForm = ref({ name: '', department_id: '' })
 const groupForm = ref({ name: '', level_id: '', headcount: null as number | null })
-const teacherForm = ref({ full_name: '', email: '', department_id: '', max_hours_per_week: 18 })
+const teacherForm = ref({ full_name: '', email: '', department_id: '', max_hours_per_week: 18, courseIds: [] as string[] })
 const courseForm = ref({ 
   name: '', 
   code: '', 
@@ -292,6 +342,7 @@ onMounted(() => {
 })
 
 async function submitFaculty() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('departments') as any).insert([facultyForm.value])
   loading.value = false
@@ -299,10 +350,13 @@ async function submitFaculty() {
     facultyForm.value = { name: '', code: '' }
     fetchHelpers()
     alert('Faculty created successfully!')
+  } else {
+    formError.value = error.code === '23505' ? 'A department with this code already exists.' : error.message
   }
 }
 
 async function submitLevel() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('levels') as any).insert([levelForm.value])
   loading.value = false
@@ -310,40 +364,96 @@ async function submitLevel() {
     levelForm.value = { name: '', department_id: '' }
     fetchHelpers()
     alert('Level created successfully!')
+  } else {
+    formError.value = error.message
   }
 }
 
 async function submitGroup() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('groups') as any).insert([groupForm.value])
   loading.value = false
   if (!error) {
     groupForm.value = { name: '', level_id: '', headcount: null }
     alert('Student Group created successfully!')
+  } else {
+    formError.value = error.message
   }
 }
 
 async function submitTeacher() {
+  formError.value = null
   loading.value = true
-  const { error } = await (supabase.from('teachers') as any).insert([teacherForm.value])
-  loading.value = false
-  if (!error) {
-    teacherForm.value = { full_name: '', email: '', department_id: '', max_hours_per_week: 18 }
-    alert('Teacher registered successfully!')
+  
+  // 1. Insert Teacher
+  const { data: newTeacher, error } = await (supabase.from('teachers') as any)
+    .insert([{ 
+      full_name: teacherForm.value.full_name, 
+      email: teacherForm.value.email, 
+      department_id: teacherForm.value.department_id, 
+      max_hours_per_week: teacherForm.value.max_hours_per_week 
+    }])
+    .select('id')
+    .single()
+
+  if (error) {
+    loading.value = false
+    formError.value = error.code === '23505' ? 'A professor with this email is already registered.' : error.message
+    return
   }
+
+  // 2. Handle Assignments
+  if (teacherForm.value.courseIds.length > 0) {
+    // Fetch all groups for the selected courses' levels
+    const selectedCourses = courses.value.filter(c => teacherForm.value.courseIds.includes(c.id))
+    const levelIds = [...new Set(selectedCourses.map(c => c.level_id))]
+    
+    const { data: targetGroups } = await (supabase.from('groups') as any)
+      .select('id, level_id')
+      .in('level_id', levelIds)
+    
+    if (targetGroups && targetGroups.length > 0) {
+      const assignmentsToInsert = []
+      for (const courseId of teacherForm.value.courseIds) {
+        const course = selectedCourses.find(c => c.id === courseId)
+        const groupsAtLevel = targetGroups.filter(g => g.level_id === course.level_id)
+        
+        for (const group of groupsAtLevel) {
+          assignmentsToInsert.push({
+            teacher_id: newTeacher.id,
+            course_id: courseId,
+            group_id: group.id
+          })
+        }
+      }
+      
+      if (assignmentsToInsert.length > 0) {
+        await (supabase.from('course_teacher_assignments') as any).insert(assignmentsToInsert)
+      }
+    }
+  }
+
+  loading.value = false
+  teacherForm.value = { full_name: '', email: '', department_id: '', max_hours_per_week: 18, courseIds: [] }
+  alert('Teacher registered and subjects assigned successfully!')
 }
 
 async function submitCourse() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('courses') as any).insert([courseForm.value])
   loading.value = false
   if (!error) {
     courseForm.value = { name: '', code: '', department_id: '', level_id: '', num_lectures: 1, num_td: 2, num_tp: 0 }
     alert('Course registered successfully!')
+  } else {
+    formError.value = error.code === '23505' ? 'A course with this code already exists.' : error.message
   }
 }
 
 async function submitBuilding() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('buildings') as any).insert([buildingForm.value])
   loading.value = false
@@ -351,16 +461,21 @@ async function submitBuilding() {
     buildingForm.value = { name: '', location: '' }
     fetchHelpers()
     alert('Building created successfully!')
+  } else {
+    formError.value = error.message
   }
 }
 
 async function submitRoom() {
+  formError.value = null
   loading.value = true
   const { error } = await (supabase.from('rooms') as any).insert([roomForm.value])
   loading.value = false
   if (!error) {
     roomForm.value = { building_id: '', code: '', type: 'classroom', capacity: 30 }
     alert('Room registered successfully!')
+  } else {
+    formError.value = error.code === '23505' ? 'A room with this code already exists in the system.' : error.message
   }
 }
 </script>
