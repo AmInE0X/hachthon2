@@ -14,11 +14,11 @@ export const useEntitiesStore = defineStore('entities', {
       const supabase = useSupabaseClient()
       
       const [rRes, tRes, cRes, gRes, tsRes] = await Promise.all([
-        supabase.from('rooms').select('*'),
-        supabase.from('teachers').select('*'),
-        supabase.from('courses').select('*'),
-        supabase.from('groups').select('*'),
-        supabase.from('timeslots').select('*').order('day').order('slot_index')
+        (supabase.from('rooms') as any).select('*'),
+        (supabase.from('teachers') as any).select('*'),
+        (supabase.from('courses') as any).select('*'),
+        (supabase.from('groups') as any).select('*'),
+        (supabase.from('timeslots') as any).select('*').order('day').order('slot_index')
       ])
       
       if (rRes.data) this.rooms = rRes.data

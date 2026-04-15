@@ -11,9 +11,13 @@ export function localSearch(sessions: Session[], entities: ScheduleEntities, ite
     const candidate = [...current]
     
     // Swap timeslots between two sessions
-    const temp = candidate[i1].timeslot_id;
-    candidate[i1].timeslot_id = candidate[i2].timeslot_id;
-    candidate[i2].timeslot_id = temp;
+    const s1 = candidate[i1]
+    const s2 = candidate[i2]
+    if (!s1 || !s2) continue
+
+    const temp = s1.timeslot_id
+    s1.timeslot_id = s2.timeslot_id
+    s2.timeslot_id = temp
     
     if (isValidSchedule(candidate) && evaluateSchedule(candidate, entities) > bestScore) {
       current = candidate

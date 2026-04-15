@@ -1,42 +1,63 @@
 <template>
-  <div class="overflow-x-auto bg-base-200/50 p-4 rounded-xl shadow-inner">
-    <div class="grid timetable-grid" :style="gridStyle">
-      <!-- Top Left Empty Corner -->
-      <div class="bg-base-300 rounded-tl-lg sticky top-0 left-0 z-20 border-b border-r border-base-100"></div>
+  <div class="w-full bg-white h-full relative" :style="gridStyle">
+    
+    <!-- Top Left Empty Corner -->
+    <div class="sticky top-0 left-0 z-30 bg-[#f8fafc] border-b border-r border-[#f1f5f9] flex items-center justify-center">
+      <div class="w-6 h-6 rounded-full bg-slate-200 flex items-center justify-center text-slate-400">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      </div>
+    </div>
+    
+    <!-- Day headers -->
+    <div v-for="(day, i) in days" :key="day" class="sticky top-0 z-20 bg-white border-b border-r border-[#f1f5f9] flex flex-col items-center justify-center py-4">
+      <span class="text-[0.65rem] font-bold text-slate-400 uppercase tracking-[0.2em] mb-1">{{ day }}</span>
+      <span class="text-sm font-black text-slate-800">Oct {{ 16 + i }}</span>
+    </div>
+    
+    <!-- Time slots mapping -->
+    <template v-for="(slot, slotIndex) in timeslots" :key="slot.id">
       
-      <!-- Day headers -->
-      <div v-for="day in days" :key="day" class="day-header bg-base-300 text-center font-bold p-3 sticky top-0 z-10 border-b border-r border-base-100">
-        {{ day }}
+      <!-- Inject Lunch Divider if it's the gap between morning and afternoon (mocked with slotIndex here, typically you'd check hours) -->
+      <div v-if="slotIndex === 3" class="col-span-full h-8 bg-slate-50 border-b border-[#f1f5f9] flex items-center justify-center z-10 relative mt-4 mb-4">
+        <div class="absolute inset-x-0 h-px bg-slate-200 border-dashed border-t"></div>
+        <span class="bg-slate-50 px-4 text-[0.55rem] font-bold text-slate-400 uppercase tracking-[0.2em] relative z-10">Institutional Lunch Period</span>
+      </div>
+
+      <!-- Time Label vertically grouped -->
+      <div class="sticky left-0 z-10 bg-white border-r border-b border-[#f1f5f9] flex flex-col items-center justify-center p-4">
+        <span class="text-sm font-black text-slate-800">{{ slot.start_time.substring(0, 5) }}</span>
+        <!-- Small am/pm or descriptive text -->
+        <span class="text-[0.6rem] font-bold text-slate-400 italic mt-0.5">{{ parseInt(slot.start_time) < 12 ? 'Morning' : 'Afternoon' }}</span>
       </div>
       
-      <!-- Time labels + cells -->
-      <template v-for="slot in timeslots" :key="slot.id">
-        <!-- Time Label -->
-        <div class="time-label bg-base-300 text-sm font-medium flex items-center justify-center p-2 sticky left-0 z-10 border-b border-r border-base-100">
-          {{ slot.start_time }} – {{ slot.end_time }}
-        </div>
+      <!-- Grid Cells -->
+      <div v-for="day in days" :key="`${slot.id}-${day}`" 
+        class="relative min-h-[140px] border-b border-r border-[#f1f5f9] transition-colors p-2" 
+        :class="{ 'bg-slate-50/50': !hasSession(slot.id, day), 'hover:bg-slate-50': true }"
+        @dragover.prevent 
+        @dragenter.prevent="dragHover = `${slot.id}-${day}`"
+        @dragleave.prevent="dragHover = null"
+        @drop="onDrop($event, slot.id, day)">
         
-        <!-- Grid Cells -->
-        <div v-for="day in days" :key="`${slot.id}-${day}`" 
-          class="cell relative min-h-[100px] border-b border-r border-base-300/50 hover:bg-base-100 transition-colors" 
-          :class="{ 'bg-base-200/30': !hasSession(slot.id, day) }"
-          @dragover.prevent 
-          @dragenter.prevent="dragHover = `${slot.id}-${day}`"
-          @dragleave.prevent="dragHover = null"
-          @drop="onDrop($event, slot.id, day)">
-          
-          <div v-if="dragHover === `${slot.id}-${day}`" class="absolute inset-0 bg-primary/20 border-2 border-primary border-dashed z-0 rounded-md m-1 pointer-events-none"></div>
+        <div v-if="dragHover === `${slot.id}-${day}`" class="absolute inset-2 border-2 border-indigo-400 border-dashed rounded-xl bg-indigo-50 flex items-center justify-center z-0">
+           <span class="text-xs font-bold text-indigo-400">Drop session here</span>
+        </div>
 
+        <div v-else-if="!hasSession(slot.id, day)" class="absolute inset-2 border border-slate-200 border-dashed rounded-xl flex items-center justify-center opacity-0 hover:opacity-100 transition-opacity">
+           <span class="text-[0.65rem] font-bold text-slate-400">Drop session here</span>
+        </div>
+
+        <div class="h-full flex flex-col gap-2">
           <SessionCard 
             v-for="session in getSessions(slot.id, day)" 
             :key="session.id"
             :session="session"
-            class="z-10 relative"
+            class="z-10 flex-1"
             draggable="true" 
             @dragstart="onDragStart($event, session)" />
         </div>
-      </template>
-    </div>
+      </div>
+    </template>
   </div>
 </template>
 
@@ -88,11 +109,5 @@ function onDrop(event: DragEvent, newSlotId: string, day: string) {
 </script>
 
 <style scoped>
-.timetable-grid {
-  display: grid;
-  border-radius: 0.5rem;
-  overflow: hidden;
-  border-left: 1px solid var(--fallback-bc,oklch(var(--b1)));
-  border-top: 1px solid var(--fallback-bc,oklch(var(--b1)));
-}
+/* No extra grid styles needed, Tailwind handles grid flow via inline styles */
 </style>

@@ -50,8 +50,8 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
   
   // Prefer soft constraints: avoid last slot, spread across week
   const orderedSlots = [...timeslots].sort((a, b) => {
-    const aScore = softConstraintScore(a, teacher, sessions as Session[])
-    const bScore = softConstraintScore(b, teacher, sessions as Session[])
+    const aScore = softConstraintScore(a, teacher, sessions as Session[], timeslots)
+    const bScore = softConstraintScore(b, teacher, sessions as Session[], timeslots)
     return bScore - aScore
   })
   
@@ -78,11 +78,16 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
   return null
 }
 
-function softConstraintScore(timeslot: Timeslot, teacher: Teacher, sessions: Session[]): number {
+function softConstraintScore(timeslot: Timeslot, teacher: Teacher, sessions: Session[], timeslots: Timeslot[]): number {
   let score = 10
   if (timeslot.slot_index === 5) score -= 3 // avoid last slot
-  const dayCount = sessions.filter(s => s.teacher_id === teacher.id && 
-    sessions.find(x => x.id === s.timeslot_id)?.day === timeslot.day).length
+  
+  const dayCount = sessions.filter(s => {
+    if (s.teacher_id !== teacher.id) return false
+    const ts = timeslots.find(t => t.id === s.timeslot_id)
+    return ts?.day === timeslot.day
+  }).length
+  
   if (dayCount > 3) score -= 2 // spread across week
   return score
 }

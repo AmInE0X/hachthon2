@@ -12,10 +12,10 @@ export const useTimetableStore = defineStore('timetable', {
       this.loading = true
       const supabase = useSupabaseClient()
       
-      const { data: schedule } = await supabase.from('schedules').select('*').eq('id', scheduleId).single()
+      const { data: schedule } = await (supabase.from('schedules') as any).select('*').eq('id', scheduleId).single()
       if (schedule) this.currentSchedule = schedule
       
-      const { data: sessData } = await supabase.from('sessions')
+      const { data: sessData } = await (supabase.from('sessions') as any)
         .select(`*, course:courses(*), teacher:teachers(*), room:rooms(*), group:groups(*), timeslot:timeslots(*)`)
         .eq('schedule_id', scheduleId)
       
@@ -25,9 +25,11 @@ export const useTimetableStore = defineStore('timetable', {
     updateSessionLocally(sessionId: string, newTimeslotId: string, newRoomId: string) {
       const idx = this.sessions.findIndex(s => s.id === sessionId)
       if (idx !== -1) {
-        this.sessions[idx].timeslot_id = newTimeslotId
-        this.sessions[idx].room_id = newRoomId
-        // The real implementation would update timeslot/room object refs here if needed
+        const session = this.sessions[idx]
+        if (session) {
+          session.timeslot_id = newTimeslotId
+          session.room_id = newRoomId
+        }
       }
     }
   }

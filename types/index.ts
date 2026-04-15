@@ -111,6 +111,7 @@ export interface Session {
   room?: Room; 
   group?: Group; 
   timeslot?: Timeslot
+  
 }
 
 export interface Conflict {

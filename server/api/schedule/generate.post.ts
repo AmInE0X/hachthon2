@@ -42,7 +42,7 @@ export default defineEventHandler(async (event) => {
   const finalConflicts = detectAllConflicts(sessions as Session[], entities)
   
   // 6. Create schedule record
-  const { data: schedule } = await supabase.from('schedules').insert({
+  const { data: schedule } = await (supabase.from('schedules') as any).insert({
     name: body.name || `Schedule ${new Date().toISOString().slice(0,10)}`,
     status: 'draft',
     conflict_count: finalConflicts.filter((c: any) => c.severity === 'error').length
@@ -55,12 +55,12 @@ export default defineEventHandler(async (event) => {
   // 7. Bulk insert sessions
   const sessionsToInsert = sessions.map(s => ({ ...s, schedule_id: schedule.id, id: crypto.randomUUID() }))
   if (sessionsToInsert.length > 0) {
-    await supabase.from('sessions').insert(sessionsToInsert)
+    await (supabase.from('sessions') as any).insert(sessionsToInsert)
   }
   
   // 8. Insert conflicts
   if (finalConflicts.length) {
-    await supabase.from('conflicts').insert(
+    await (supabase.from('conflicts') as any).insert(
       finalConflicts.map(c => ({ ...c, schedule_id: schedule.id }))
     )
   }

@@ -1,55 +1,132 @@
 <template>
-  <div class="flex flex-col h-full bg-base-200/30 p-2 md:p-6 gap-6">
-    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-      <div>
-        <h1 class="text-2xl font-bold text-base-content flex items-center gap-3">
-          Schedule Grid
-          <span v-if="timetableStore.currentSchedule" class="badge badge-primary">{{ timetableStore.currentSchedule.name }}</span>
-        </h1>
-        <p class="text-base-content/70">Drag and drop sessions to apply manual overrides.</p>
+  <div class="flex flex-col h-full bg-[#f8fafc] p-6 lg:p-8 overflow-y-auto">
+    <!-- Header Row -->
+    <div class="flex justify-between items-center mb-6">
+      <div class="flex items-center gap-2 text-sm font-bold">
+        <span class="text-slate-400 cursor-pointer hover:text-indigo-600">Timetable</span>
+        <span class="text-slate-300">/</span>
+        <span class="text-indigo-600">View</span>
       </div>
-      <div class="flex gap-2">
-        <button class="btn btn-outline" @click="$router.push('/conflicts')">
-          View Conflicts 
-          <span v-if="conflictStore.conflicts.length" class="badge badge-error">{{ conflictStore.conflicts.length }}</span>
-        </button>
-        <button class="btn btn-secondary flex gap-2" @click="exportToPDF">
-          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-5 h-5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
-          Export PDF
-        </button>
+      <div class="flex items-center gap-4">
+        <div class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 absolute left-3 top-2.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+          <input type="text" placeholder="Search sessions.." class="pl-9 pr-4 py-2 bg-slate-100 border-none rounded-lg text-sm focus:ring-2 focus:ring-indigo-100 w-64 text-slate-600 font-medium placeholder-slate-400" />
+        </div>
       </div>
     </div>
 
-    <div v-if="timetableStore.loading" class="flex justify-center items-center h-64">
-      <span class="loading loading-ring loading-lg text-primary"></span>
-    </div>
+    <!-- Filter & Controls Toolbar -->
+    <div class="bg-indigo-50/50 p-2 rounded-2xl mb-6">
+      <div class="bg-indigo-600 rounded-xl p-1 inline-flex mb-3 ml-2 mt-2 shadow-sm">
+        <button class="px-6 py-1.5 bg-indigo-500 text-white rounded-lg text-xs font-bold shadow-md">By Group</button>
+        <button class="px-6 py-1.5 text-indigo-200 hover:text-white rounded-lg text-xs font-bold transition-colors">By Teacher</button>
+        <button class="px-6 py-1.5 text-indigo-200 hover:text-white rounded-lg text-xs font-bold transition-colors">By Room</button>
+        <button class="px-6 py-1.5 text-indigo-200 hover:text-white rounded-lg text-xs font-bold transition-colors">By Department</button>
+      </div>
 
-    <div v-else-if="!scheduleId" class="alert alert-warning">
-      <span>No schedule specified. Please generate one first.</span>
-      <button class="btn btn-sm" @click="$router.push('/timetable')">Go to Generator</button>
-    </div>
-
-    <div v-else class="card bg-base-100 shadow-xl flex-1 flex flex-col min-h-0">
-      <div class="p-4 border-b border-base-200 flex justify-between items-center bg-base-100 sticky top-0 z-20">
-        <div class="tabs tabs-boxed bg-base-200">
-          <a class="tab" :class="{'tab-active': viewMode === 'all'}" @click="viewMode = 'all'">Global View</a>
-          <a class="tab" :class="{'tab-active': viewMode === 'teacher'}" @click="viewMode = 'teacher'">By Teacher</a>
-          <a class="tab" :class="{'tab-active': viewMode === 'room'}" @click="viewMode = 'room'">By Room</a>
+      <div class="flex justify-between items-center bg-white p-3 rounded-xl shadow-sm border border-[#f1f5f9]">
+        <div class="flex items-center gap-6">
+          <div class="flex items-center gap-3">
+            <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest pl-2">Selection</span>
+            <div class="flex items-center gap-2 border border-slate-200 rounded-lg px-3 py-1.5 bg-white cursor-pointer hover:bg-slate-50">
+              <span class="text-sm font-bold text-slate-800">L3 Computer Science - Gr A</span>
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M6 9l6 6 6-6"/></svg>
+            </div>
+          </div>
+          
+          <div class="flex items-center gap-3">
+            <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest pl-2">Semester Week</span>
+            <div class="flex items-center border border-slate-200 rounded-lg bg-white overflow-hidden shadow-sm">
+              <button class="px-3 py-1.5 hover:bg-slate-50 border-r border-slate-200 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 18l-6-6 6-6"/></svg>
+              </button>
+              <span class="px-4 py-1.5 text-sm font-bold text-slate-800 cursor-pointer hover:bg-slate-50">Week 42 (Oct 16 - 20)</span>
+              <button class="px-3 py-1.5 hover:bg-slate-50 border-l border-slate-200 text-slate-400">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M9 18l6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
         </div>
 
-        <select v-if="viewMode !== 'all'" v-model="selectedFilter" class="select select-bordered select-sm w-full max-w-xs">
-          <option disabled value="">Select {{ viewMode === 'teacher' ? 'Teacher' : 'Room' }}</option>
-          <option v-for="opt in filterOptions" :key="opt.id" :value="opt.id">{{ opt.name || opt.code }}</option>
-        </select>
+        <div class="flex items-center gap-3">
+          <button class="btn bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 shadow-sm gap-2 px-5 min-h-0 h-10 rounded-lg font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="4" y1="21" x2="4" y2="14"></line><line x1="4" y1="10" x2="4" y2="3"></line><line x1="12" y1="21" x2="12" y2="12"></line><line x1="12" y1="8" x2="12" y2="3"></line><line x1="20" y1="21" x2="20" y2="16"></line><line x1="20" y1="12" x2="20" y2="3"></line><line x1="1" y1="14" x2="7" y2="14"></line><line x1="9" y1="8" x2="15" y2="8"></line><line x1="17" y1="16" x2="23" y2="16"></line></svg>
+            Filters
+          </button>
+          <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none min-h-0 h-10 gap-2 px-6 shadow-md shadow-indigo-200 rounded-lg font-bold">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+            New Session
+          </button>
+        </div>
       </div>
-      
-      <div class="flex-1 p-4 overflow-auto" ref="gridContainer">
+    </div>
+
+    <!-- Grid Container -->
+    <div v-if="timetableStore.loading" class="flex justify-center items-center h-64 bg-white rounded-2xl border border-slate-100 shadow-sm">
+      <span class="loading loading-ring loading-lg text-indigo-600"></span>
+    </div>
+    <div v-else-if="!scheduleId" class="flex flex-col justify-center items-center h-64 bg-white rounded-2xl border border-slate-100 shadow-sm gap-4">
+      <span class="text-slate-500 font-bold">No schedule specified. Please generate one first.</span>
+      <button class="btn bg-indigo-600 text-white min-h-0 h-10" @click="$router.push('/timetable')">Go to Generator</button>
+    </div>
+    <div v-else class="flex-1 bg-white rounded-3xl shadow-sm border border-[#f1f5f9] overflow-hidden flex flex-col relative pb-32">
+      <div class="flex-1 overflow-auto" ref="gridContainer">
         <Grid 
           :sessions="filteredSessions" 
           :timeslots="entitiesStore.timeslots" 
           :days="['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday']"
           @move-session="handleMoveSession"
         />
+      </div>
+      
+      <!-- Purple Floating AI Button -->
+      <button class="absolute right-6 bottom-36 w-14 h-14 bg-indigo-500 hover:bg-indigo-600 rounded-2xl shadow-xl shadow-indigo-200 text-white flex items-center justify-center transition-transform hover:scale-105 z-20" @click="$router.push('/ai-assistant')">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/><line x1="8" y1="16" x2="8" y2="16"/><line x1="16" y1="16" x2="16" y2="16"/></svg>
+      </button>
+
+      <!-- Bottom Stats & Export Bar placed OVER the grid but sticking to bottom container -->
+      <div class="absolute bottom-0 inset-x-0 bg-transparent p-6 pointer-events-none flex gap-4 items-end">
+        
+        <div class="pointer-events-auto bg-[#f8fafc] border border-slate-100 rounded-2xl p-4 flex flex-col justify-between w-48 shadow-sm">
+          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Total Sessions</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none text-left w-full h-8 overflow-hidden block">12</span>
+            <span class="text-[0.65rem] font-bold text-slate-400">/ week</span>
+          </div>
+        </div>
+
+        <div class="pointer-events-auto bg-[#f8fafc] border border-slate-100 rounded-2xl p-4 flex flex-col justify-between w-48 shadow-sm">
+          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Total Hours</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none text-left w-full h-8 overflow-hidden block">18.0</span>
+          </div>
+        </div>
+
+        <div class="pointer-events-auto bg-red-50/50 border border-red-100 rounded-2xl p-4 flex flex-col justify-between w-48 shadow-sm">
+          <span class="text-[0.6rem] font-bold text-red-500 uppercase tracking-widest">Active Conflicts</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-black text-red-600 tracking-tight leading-none text-left w-full h-8 overflow-hidden block">01</span>
+          </div>
+        </div>
+
+        <div class="pointer-events-auto bg-[#f8fafc] border border-slate-100 rounded-2xl p-4 flex flex-col justify-between w-48 shadow-sm">
+          <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest">Room Utilization</span>
+          <div class="mt-2 flex items-baseline gap-2">
+            <span class="text-3xl font-black text-slate-800 tracking-tight leading-none text-left w-full h-8 overflow-hidden block">84%</span>
+          </div>
+        </div>
+
+        <div class="flex-1"></div>
+
+        <div class="pointer-events-auto flex flex-col gap-3">
+          <button class="btn bg-slate-800 hover:bg-slate-900 border-none text-white shadow-xl shadow-slate-200 min-h-0 h-12 px-8 rounded-xl font-bold">
+            Sync with LMS
+          </button>
+          <button @click="exportToPDF" class="btn bg-white hover:bg-slate-50 border border-slate-200 text-slate-800 shadow-sm min-h-0 h-12 px-8 rounded-xl font-bold">
+            Print Schedule
+          </button>
+        </div>
+
       </div>
     </div>
   </div>

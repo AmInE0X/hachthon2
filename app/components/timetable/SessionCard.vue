@@ -1,39 +1,72 @@
 <template>
-  <div class="session-card m-1 p-2 rounded-lg shadow-md cursor-grab active:cursor-grabbing hover:scale-[1.02] transition-all bg-base-100 flex flex-col gap-1 ring-1 ring-base-300 border-l-4"
-    :class="typeBorderClass"
+  <!-- Main Card Container -->
+  <div class="h-full rounded-xl shadow-sm border border-slate-50 relative flex flex-col p-3 transition-transform hover:-translate-y-0.5 cursor-grab active:cursor-grabbing overflow-hidden group"
+    :class="[cardTheme.bgClass, hasConflict ? 'ring-1 ring-red-400' : '']"
     @mouseenter="showTooltip = true" 
     @mouseleave="showTooltip = false">
     
-    <div class="flex justify-between items-start w-full">
-      <div class="font-bold text-xs truncate max-w-[80%]">{{ session.course?.code }}</div>
-      <div v-if="hasConflict" class="text-error cursor-help text-sm" title="Conflict Detected">⚠️</div>
+    <!-- Thick Left Border Color -->
+    <div class="absolute left-0 top-0 bottom-0 w-[5px]" :class="[cardTheme.borderClass]"></div>
+
+    <!-- Header Row (Title & Type Pill/Icon) -->
+    <div class="flex justify-between items-start gap-1 w-full relative z-10">
+      <div class="font-bold text-[0.7rem] leading-tight flex-1 pr-1 truncate" :class="[cardTheme.titleClass]">
+        {{ session.course?.code }}: {{ session.course?.name }}
+      </div>
+      
+      <!-- Conflict Alert Icon -->
+      <div v-if="hasConflict" class="shrink-0 text-red-500">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+
+      <!-- Session Type Pill -->
+      <div v-else class="shrink-0 px-1.5 py-0.5 rounded text-[0.55rem] font-bold uppercase tracking-wider" :class="[cardTheme.pillClass]">
+        <span v-if="session.type === 'lecture'">Cours</span>
+        <span v-else>{{ session.type }}</span>
+      </div>
     </div>
     
-    <div class="text-[10px] text-base-content/70 truncate">{{ session.teacher?.full_name }}</div>
-    
-    <div class="flex gap-1 flex-wrap mt-auto pt-1">
-      <span class="badge badge-sm badge-ghost text-[9px]">{{ session.room?.code }}</span>
-      <span class="badge badge-sm badge-outline badge-primary text-[9px]">{{ session.group?.name }}</span>
-      <span class="badge badge-sm badge-outline badge-secondary text-[9px] uppercase">{{ session.type }}</span>
+    <!-- Teacher Info -->
+    <div class="text-[0.6rem] font-medium text-slate-500 truncate mt-1 relative z-10">
+      {{ session.teacher?.full_name || 'Dr. Assigned' }}
     </div>
 
-    <!-- Need teleport to put tooltip at body level to avoid overflow clipping -->
+    <!-- Conflict Specific Error Message -->
+    <div v-if="hasConflict" class="bg-red-200/50 text-red-700 text-[0.55rem] font-bold rounded flex items-center gap-1 mt-1.5 px-1 py-0.5 w-fit">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M17 21v-2a4 4 0 0 0-4-4H5c-2.2 0-4 1.8-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+      Group Overlap ({{ session.group?.name }})
+    </div>
+    
+    <!-- Bottom Row (Room & Subgroup) -->
+    <div class="flex justify-between items-end mt-auto pt-2 relative z-10">
+      <!-- Room Pill -->
+      <span class="bg-white rounded px-2 py-1 text-[0.6rem] font-bold text-slate-800 shadow-sm border border-slate-100 shrink-0">
+        {{ session.room?.code || 'Amphi' }}
+      </span>
+      
+      <!-- Group Indicator -->
+      <span class="text-[0.6rem] font-bold text-slate-400 shrink-0">
+         {{ session.group?.name || 'Group' }}
+      </span>
+    </div>
+
+    <!-- Hover Tooltip -->
     <Teleport to="body">
       <div v-if="showTooltip" 
-        class="fixed z-50 bg-neutral text-neutral-content p-3 rounded shadow-xl pointer-events-none text-sm w-48"
+        class="fixed z-50 bg-slate-900 border border-slate-700 text-white p-4 rounded-xl shadow-2xl pointer-events-none text-sm w-64 leading-relaxed"
         :style="tooltipStyle">
-        <div class="font-bold border-b border-neutral-focus pb-1 mb-1">{{ session.course?.name }}</div>
-        <div><strong>Teacher:</strong> {{ session.teacher?.full_name }}</div>
-        <div><strong>Room:</strong> {{ session.room?.code }} ({{ session.room?.type }})</div>
-        <div><strong>Group:</strong> {{ session.group?.name }}</div>
-        <div class="mt-1 badge badge-sm badge-accent">{{ session.type }}</div>
+        <div class="font-bold border-b border-slate-700 pb-2 mb-2 text-indigo-300">{{ session.course?.name }}</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Prof:</span> {{ session.teacher?.full_name }}</div>
+        <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Room:</span> {{ session.room?.code }} ({{ session.room?.type }})</div>
+        <div class="flex items-center gap-2 mb-2"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Group:</span> {{ session.group?.name }}</div>
+        <div class="inline-block px-2 py-0.5 rounded text-[0.65rem] font-bold uppercase tracking-wider bg-slate-800 text-slate-200 border border-slate-700">{{ session.type }}</div>
       </div>
     </Teleport>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watchEffect } from 'vue'
+import { ref, computed } from 'vue'
 import { useMouse } from '@vueuse/core'
 import type { Session } from '~~/types/index'
 import { useConflictsStore } from '~/stores/conflicts'
@@ -51,12 +84,45 @@ const hasConflict = computed(() => {
   return conflictStore.conflicts.some(c => !c.resolved && c.session_ids.includes(props.session.id))
 })
 
-const typeBorderClass = computed(() => {
+const cardTheme = computed(() => {
+  if (hasConflict.value) {
+    return {
+      bgClass: 'bg-red-50/80',
+      borderClass: 'bg-red-500',
+      titleClass: 'text-red-900',
+      pillClass: 'bg-red-100 text-red-600'
+    }
+  }
+
   switch(props.session.type) {
-    case 'lecture': return 'border-l-primary'
-    case 'td': return 'border-l-secondary'
-    case 'tp': return 'border-l-accent'
-    default: return 'border-l-neutral'
+    case 'lecture': 
+      return {
+        bgClass: 'bg-blue-50/80',
+        borderClass: 'bg-blue-600',
+        titleClass: 'text-blue-900',
+        pillClass: 'bg-blue-200/60 text-blue-700'
+      }
+    case 'td': 
+      return {
+        bgClass: 'bg-emerald-50/80',
+        borderClass: 'bg-emerald-500',
+        titleClass: 'text-emerald-900',
+        pillClass: 'bg-emerald-200/60 text-emerald-700'
+      }
+    case 'tp': 
+      return {
+        bgClass: 'bg-amber-50/80',
+        borderClass: 'bg-orange-400',
+        titleClass: 'text-amber-900',
+        pillClass: 'bg-amber-200/60 text-amber-700'
+      }
+    default: 
+      return {
+        bgClass: 'bg-slate-50',
+        borderClass: 'bg-slate-400',
+        titleClass: 'text-slate-800',
+        pillClass: 'bg-slate-200 text-slate-600'
+      }
   }
 })
 
