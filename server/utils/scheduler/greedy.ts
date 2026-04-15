@@ -1,7 +1,6 @@
 import type { ScheduleEntities, ScheduleResult, Session, Conflict, SessionType, Course, Teacher, Group, Room, Timeslot } from '~~/types/index'
-import { checkRoomType, checkTeacherConflict, checkGroupConflict, getTeacherWeeklyHours, checkRoomConflict, getGroupDailyHours } from './constraints'
+import { checkRoomType, checkTeacherConflict, checkGroupConflict, getTeacherWeeklyHours, checkRoomConflict, getGroupDailyHours, checkConsecutiveLimit } from './constraints'
 import crypto from 'crypto'
-
 
 export async function greedySchedule(entities: ScheduleEntities): Promise<ScheduleResult> {
   const { courses, teachers, rooms, groups, timeslots, assignments } = entities
@@ -46,8 +45,8 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
   
   // Neural Gravity Scoring: Avoid gaps and spread logically
   const orderedSlots = [...timeslots].sort((a, b) => {
-    const aScore = softConstraintScore(a, group, sessions as Session[], timeslots)
-    const bScore = softConstraintScore(b, group, sessions as Session[], timeslots)
+    const aScore = softConstraintScore(a, group, course, sessions as Session[], timeslots)
+    const bScore = softConstraintScore(b, group, course, sessions as Session[], timeslots)
     return bScore - aScore
   })
   
@@ -60,6 +59,9 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
     
     // Hard Constraint: 6h Daily Limit for Group
     if (getGroupDailyHours(sessions as Session[], group.id, timeslot.day, timeslots) >= 6) continue
+
+    // Hard Constraint: Teacher Fatigue (Max 3 Consecutive)
+    if (checkConsecutiveLimit(sessions as Session[], teacher.id, timeslot, timeslots)) continue
 
     if (checkTeacherConflict(sessions as Session[], { teacher_id: teacher.id, timeslot_id: timeslot.id })) continue
     if (checkGroupConflict(sessions as Session[], { group_id: group.id, timeslot_id: timeslot.id })) continue
@@ -81,7 +83,7 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
   return null
 }
 
-function softConstraintScore(timeslot: Timeslot, group: Group, sessions: Session[], timeslots: Timeslot[]): number {
+function softConstraintScore(timeslot: Timeslot, group: Group, course: Course, sessions: Session[], timeslots: Timeslot[]): number {
   let score = 10
   
   // Penalty for late slots
@@ -98,6 +100,10 @@ function softConstraintScore(timeslot: Timeslot, group: Group, sessions: Session
     const ts = timeslots.find(t => t.id === s.timeslot_id)
     return ts && Math.abs(ts.slot_index - timeslot.slot_index) === 1
   })
+
+  // Subject Diffusion Penalty: Prefer spreading the SAME course across different days
+  const sameCourseOnSameDay = sameDaySessions.some(s => s.course_id === course.id)
+  if (sameCourseOnSameDay) score -= 50
 
   // Gravity Bonus: if adjacent, score high to avoid gaps
   if (hasAdjacent) score += 20
