@@ -58,7 +58,7 @@ Return ONLY a valid JSON array using this exact structure:
   try {
     const reply = await callAI("You are an expert scheduling engineer.", prompt, false)
     // Extract JSON from markdown if AI wraps it
-    const jsonMatch = reply.match(/\[[\s\S]*\]/)
+    const jsonMatch = (typeof reply === 'string') ? reply.match(/\[[\s\S]*\]/) : null
     if (jsonMatch) {
       return JSON.parse(jsonMatch[0])
     }

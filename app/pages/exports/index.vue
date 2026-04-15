@@ -128,6 +128,7 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { definePageMeta, useSupabaseClient, navigateTo } from '#imports'
+import type { Session } from '~~/types'
 
 definePageMeta({
   layout: 'dashboard',
@@ -161,7 +162,7 @@ async function handleExport() {
     try {
         // 1. Fetch Big Context
         progress.value = 30
-        const { data: sessions, error } = await supabase
+        const { data: rawSessions, error } = await supabase
             .from('sessions')
             .select(`
                 *,
@@ -172,6 +173,8 @@ async function handleExport() {
                 timeslot:timeslots(day, start_time, end_time)
             `)
             .eq('schedule_id', selectedScheduleId.value)
+        
+        const sessions = rawSessions as Session[] | null
         
         if (error) throw error
         progress.value = 60

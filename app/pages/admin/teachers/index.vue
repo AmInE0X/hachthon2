@@ -208,12 +208,14 @@ async function fetchData() {
   loading.value = true
   try {
     // 1. Get Latest Schedule Context First
-    const { data: latestSched } = await supabase
+    const { data } = await supabase
       .from('schedules')
       .select('id')
       .order('generated_at', { ascending: false })
       .limit(1)
       .single()
+    
+    const latestSched = data as { id: string } | null
 
     const [tRes, dRes, uRes, sRes, cRes, aRes] = await Promise.all([
       (supabase.from('teachers') as any).select('*, departments(name)').order('full_name'),

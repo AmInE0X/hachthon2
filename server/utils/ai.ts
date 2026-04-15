@@ -1,4 +1,5 @@
 import { useRuntimeConfig, createError, useStorage } from '#imports';
+import { GoogleGenAI } from '@google/genai';
 
 // Simple in-memory cache using Nitro Storage
 const cache = useStorage('cache');
@@ -7,49 +8,54 @@ const cache = useStorage('cache');
  * Base AI Call Function
  * Incorporates basic caching to save tokens and improve latency for repeated prompts
  */
-export async function callAI(systemPrompt: string, userPrompt: string, useCache: boolean = true) {
+export async function callAI(systemPrompt: string, userPrompt: string, useCache: boolean = true): Promise<string> {
   const config = useRuntimeConfig();
-  const apiKey = config.geminiApiKey || process.env.GEMINI_API_KEY;
+  const apiKey = config.geminiApiKey;
 
   if (!apiKey) {
     throw createError({ statusCode: 500, statusMessage: 'Gemini API key is missing.' });
   }
 
+  // Initialize SDK
+  const ai = new GoogleGenAI({ apiKey });
+
   // Create a cache key from prompts
   const cacheKey = `ai:${Buffer.from(systemPrompt + userPrompt).toString('base64').substring(0, 32)}`;
   
   if (useCache && await cache.hasItem(cacheKey)) {
-    return await cache.getItem(cacheKey);
+    return await cache.getItem(cacheKey) as string;
   }
 
-  // VALID MODELS: gemini-1.5-flash, gemini-1.5-pro
-  const response = await $fetch<any>(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-    },
-    body: {
-      system_instruction: {
-        parts: [{ text: systemPrompt }]
-      },
-      contents: [
-        { parts: [{ text: userPrompt }] }
-      ],
-      generationConfig: {
+  try {
+    // Using gemini-2.0-flash for high-speed dashboard intelligence
+    const response = await ai.models.generateContent({
+      model: 'gemini-2.0-flash',
+      contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+      config: {
+        systemInstruction: systemPrompt,
         temperature: 0.2, // Lowered for more precise scheduling logic
         maxOutputTokens: 1000
       }
+    });
+
+    const result = response.text?.trim();
+    if (!result) {
+      throw new Error('AI Engine returned an empty response. This may be due to safety filters.');
     }
-  });
+    
+    // Cache the result for 1 hour (3600 seconds)
+    if (useCache) {
+      await cache.setItem(cacheKey, result);
+    }
 
-  const result = response.candidates[0].content.parts[0].text.trim();
-  
-  // Cache the result for 1 hour (3600 seconds)
-  if (useCache) {
-    await cache.setItem(cacheKey, result);
+    return result;
+  } catch (error: any) {
+    console.error('Gemini SDK Error:', error);
+    throw createError({ 
+      statusCode: 500, 
+      statusMessage: `Gemini SDK Error: ${error.message}` 
+    });
   }
-
-  return result;
 }
 
 // 1. generateText

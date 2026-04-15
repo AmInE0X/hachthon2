@@ -45,5 +45,28 @@ export function getGroupDailyHours(sessions: Session[], groupId: string, day: st
     if (s.group_id !== groupId) return false
     const ts = timeslots.find(t => t.id === s.timeslot_id)
     return ts?.day === day
-  }).length * 1.5
+  }).length * (80 / 60) // Adjusted to 80m instructional time
+}
+
+export function checkConsecutiveLimit(sessions: Session[], teacherId: string, targetTimeslot: Timeslot, timeslots: Timeslot[]): boolean {
+  const daySessions = sessions
+    .filter(s => s.teacher_id === teacherId)
+    .map(s => timeslots.find(t => t.id === s.timeslot_id))
+    .filter(ts => ts?.day === targetTimeslot.day) as Timeslot[]
+  
+  const slotIndices = daySessions.map(ts => ts.slot_index)
+  slotIndices.push(targetTimeslot.slot_index)
+  slotIndices.sort((a, b) => a - b)
+
+  // Check for 4 consecutive indices
+  let consecutiveCount = 1
+  for (let i = 0; i < slotIndices.length - 1; i++) {
+    if (slotIndices[i+1] - slotIndices[i] === 1) {
+      consecutiveCount++
+      if (consecutiveCount >= 4) return true
+    } else {
+      consecutiveCount = 1
+    }
+  }
+  return false
 }
