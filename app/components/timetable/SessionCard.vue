@@ -32,11 +32,11 @@
     </div>
 
     <!-- Conflict Specific Error Message -->
-    <div v-if="hasConflict" class="bg-red-200/50 text-red-700 text-[0.55rem] font-bold rounded flex items-center gap-1 mt-1.5 px-1 py-0.5 w-fit">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M17 21v-2a4 4 0 0 0-4-4H5c-2.2 0-4 1.8-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-      Group Overlap ({{ session.group?.name }})
+    <div v-if="hasConflict" class="bg-red-200/50 text-red-700 text-[0.55rem] font-bold rounded flex items-center gap-1 mt-1.5 px-1 py-0.5 w-fit max-w-full">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-2.5 h-2.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <span class="truncate">{{ activeConflict?.description || 'Schedule Conflict' }}</span>
     </div>
-    
+
     <!-- Bottom Row (Room & Subgroup) -->
     <div class="flex justify-between items-end mt-auto pt-2 relative z-10">
       <!-- Room Pill -->
@@ -53,9 +53,16 @@
     <!-- Hover Tooltip -->
     <Teleport to="body">
       <div v-if="showTooltip" 
-        class="fixed z-50 bg-slate-900 border border-slate-700 text-white p-4 rounded-xl shadow-2xl pointer-events-none text-sm w-64 leading-relaxed"
+        class="fixed z-50 bg-slate-900 border border-slate-700 text-white p-4 rounded-xl shadow-2xl pointer-events-none text-sm w-64 border-l-4"
+        :class="hasConflict ? 'border-l-red-500' : 'border-l-indigo-500'"
         :style="tooltipStyle">
         <div class="font-bold border-b border-slate-700 pb-2 mb-2 text-indigo-300">{{ session.course?.name }}</div>
+        
+        <div v-if="hasConflict" class="mb-3 p-2 bg-red-950/30 border border-red-900/50 rounded-lg">
+          <div class="text-[0.65rem] font-black text-red-400 uppercase tracking-widest mb-1">Issue Detected</div>
+          <div class="text-xs text-red-200">{{ activeConflict?.description }}</div>
+        </div>
+
         <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Prof:</span> {{ session.teacher?.full_name }}</div>
         <div class="flex items-center gap-2 mb-1"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Room:</span> {{ session.room?.code }} ({{ session.room?.type }})</div>
         <div class="flex items-center gap-2 mb-2"><span class="w-1.5 h-1.5 bg-slate-500 rounded-full"></span> <span class="text-slate-400 text-xs">Group:</span> {{ session.group?.name }}</div>
@@ -80,9 +87,11 @@ const { x, y } = useMouse()
 
 const conflictStore = useConflictsStore()
 
-const hasConflict = computed(() => {
-  return conflictStore.conflicts.some(c => !c.resolved && c.session_ids.includes(props.session.id))
+const activeConflict = computed(() => {
+  return conflictStore.conflicts.find(c => !c.resolved && c.session_ids.includes(props.session.id))
 })
+
+const hasConflict = computed(() => !!activeConflict.value)
 
 const cardTheme = computed(() => {
   if (hasConflict.value) {

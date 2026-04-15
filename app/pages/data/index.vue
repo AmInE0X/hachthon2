@@ -1,0 +1,300 @@
+<template>
+  <div class="p-8 space-y-8 bg-[#f8fafc] min-h-screen">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div>
+        <h1 class="text-4xl font-black text-slate-900 tracking-tight font-heading uppercase">Data Management</h1>
+        <p class="text-sm text-slate-500 mt-1">Populate your academic ecosystem with teachers, courses, and structures.</p>
+      </div>
+    </div>
+
+    <!-- Mode Selector (Tabs) -->
+    <div class="bg-white p-2 rounded-2xl shadow-sm border border-slate-100 inline-flex gap-1">
+      <button 
+        v-for="mode in modes" 
+        :key="mode.id"
+        @click="activeMode = mode.id"
+        class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2"
+        :class="activeMode === mode.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-500 hover:bg-slate-50'"
+      >
+        <div v-html="mode.icon" class="w-4 h-4"></div>
+        {{ mode.label }}
+      </button>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <!-- Form Card -->
+      <div class="lg:col-span-12 bg-white rounded-3xl shadow-sm border border-slate-100 p-8">
+        <div class="flex items-center gap-4 mb-8">
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-600">
+             <div v-html="getActiveModeIcon" class="w-6 h-6"></div>
+          </div>
+          <div>
+            <h2 class="text-2xl font-black text-slate-800 tracking-tight">Create New {{ modes.find(m => m.id === activeMode)?.label }}</h2>
+            <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1">Fill in the details below to register a new entity</p>
+          </div>
+        </div>
+
+        <!-- Faculty (Department) Form -->
+        <form v-if="activeMode === 'faculty'" @submit.prevent="submitFaculty" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department Name</label>
+            <input v-model="facultyForm.name" type="text" placeholder="e.g. Computer Science" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Unique Code</label>
+            <input v-model="facultyForm.code" type="text" placeholder="e.g. CS" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 focus:border-indigo-500 transition-all font-bold placeholder:text-slate-300 uppercase text-slate-900" required />
+          </div>
+          <div class="md:col-span-2 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER FACULTY' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Level Form -->
+        <form v-else-if="activeMode === 'level'" @submit.prevent="submitLevel" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Level Name</label>
+            <input v-model="levelForm.name" type="text" placeholder="e.g. L1, Master 1" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+            <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
+            <select v-model="levelForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+                <option value="" disabled>Select Department</option>
+                <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
+            </select>
+          </div>
+          <div class="md:col-span-2 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER LEVEL' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Student (Group) Form -->
+        <form v-else-if="activeMode === 'student'" @submit.prevent="submitGroup" class="grid grid-cols-1 md:grid-cols-3 gap-6 scale-up">
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Group Name</label>
+             <input v-model="groupForm.name" type="text" placeholder="e.g. CS-L3-G1" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Academic Level</label>
+             <select v-model="groupForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required>
+               <option disabled value="">Select Level</option>
+               <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
+             </select>
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Headcount</label>
+             <input v-model.number="groupForm.headcount" type="number" placeholder="0" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="md:col-span-3 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER STUDENT GROUP' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Teacher Form -->
+        <form v-else-if="activeMode === 'teacher'" @submit.prevent="submitTeacher" class="grid grid-cols-1 md:grid-cols-2 gap-6 scale-up">
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Full Name</label>
+             <input v-model="teacherForm.full_name" type="text" placeholder="Dr. Jane Doe" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Email Address</label>
+             <input v-model="teacherForm.email" type="email" placeholder="jane@univ.edu" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
+             <select v-model="teacherForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required>
+                <option disabled value="">Select Faculty</option>
+                <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
+             </select>
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Max Hours / Week</label>
+             <input v-model.number="teacherForm.max_hours_per_week" type="number" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="md:col-span-2 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER TEACHER' }}
+            </button>
+          </div>
+        </form>
+
+        <!-- Course Form -->
+        <form v-else-if="activeMode === 'course'" @submit.prevent="submitCourse" class="grid grid-cols-1 md:grid-cols-3 gap-6 scale-up">
+          <div class="md:col-span-2 space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Course Name</label>
+             <input v-model="courseForm.name" type="text" placeholder="Advanced Quantum Mechanics" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Course Code</label>
+             <input v-model="courseForm.code" type="text" placeholder="QM-302" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl focus:ring-4 focus:ring-indigo-50 transition-all font-bold text-slate-900" required />
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Department</label>
+             <select v-model="courseForm.department_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+                <option v-for="d in departments" :key="d.id" :value="d.id">{{ d.name }}</option>
+             </select>
+          </div>
+          <div class="space-y-2">
+             <label class="text-[0.65rem] font-black text-slate-400 uppercase tracking-[0.2em] ml-1">Level</label>
+             <select v-model="courseForm.level_id" class="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-xl font-bold transition-all focus:ring-4 focus:ring-indigo-50 text-slate-900" required>
+                <option v-for="l in levels" :key="l.id" :value="l.id">{{ l.name }}</option>
+             </select>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="space-y-2">
+               <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">LEC</label>
+               <input v-model.number="courseForm.num_lectures" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+            </div>
+            <div class="space-y-2">
+               <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">TD</label>
+               <input v-model.number="courseForm.num_td" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+            </div>
+            <div class="space-y-2">
+               <label class="text-[0.65rem] font-black text-slate-400 uppercase block text-center">TP</label>
+               <input v-model.number="courseForm.num_tp" type="number" class="w-full p-3 bg-slate-50 border border-slate-100 rounded-xl text-center font-bold text-slate-900" />
+            </div>
+          </div>
+          <div class="md:col-span-3 pt-4">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
+               <span v-if="loading" class="loading loading-spinner loading-xs"></span>
+               {{ loading ? 'SAVING...' : 'REGISTER COURSE' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { ref, onMounted, computed } from 'vue'
+import { definePageMeta, useSupabaseClient } from '#imports'
+
+definePageMeta({
+  layout: 'dashboard',
+  middleware: 'auth'
+})
+
+const supabase = useSupabaseClient()
+const loading = ref(false)
+const departments = ref<any[]>([])
+const levels = ref<any[]>([])
+const activeMode = ref('faculty')
+
+const modes = [
+  { id: 'faculty', label: 'Faculty', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.58 2.387a.75.75 0 0 1 .84 0l8.25 5.25a.75.75 0 0 1 .156 1.056l-1.5 1.5a.75.75 0 1 1-1.06-1.06l.722-.722L12 4.07 5.012 8.511l.722.722a.75.75 0 1 1-1.06 1.06l-1.5-1.5a.75.75 0 0 1 .156-1.056l8.25-5.25Z" /><path d="M5.027 10.5h13.946l-.75 1.125a.75.75 0 0 1-1.25 0l-1.477-2.214-2.25 3.374a.75.75 0 0 1-1.25 0l-2.25-3.374-2.25 3.374a.75.75 0 0 1-1.25 0L5.027 10.5Z" /><path d="M3.75 12a.75.75 0 0 1 .75.75v6.75h15V12.75a.75.75 0 0 1 1.5 0v6.75a1.5 1.5 0 0 1-1.5 1.5H4.5a1.5 1.5 0 0 1-1.5-1.5v-6.75a.75.75 0 0 1 .75-.75Z" /></svg>` },
+  { id: 'level', label: 'Level', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 13.5a3 3 0 0 1 3-3h13.5a3 3 0 0 1 3 3v6.75a3 3 0 0 1-3 3H5.25a3 3 0 0 1-3-3v-6.75ZM4.5 9.75a3 3 0 0 1 3-3h9a3 3 0 0 1 3 3v.75H4.5v-.75ZM6.75 6a3 3 0 0 1 3-3h4.5a3 3 0 0 1 3 3v.75h-10.5V6Z" clip-rule="evenodd" /></svg>` },
+  { id: 'student', label: 'Students', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122Z" /></svg>` },
+  { id: 'teacher', label: 'Teacher', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.7 2.805a.75.75 0 0 1 .6 0l10.5 4.5a.75.75 0 0 1 0 1.39l-10.5 4.5a.75.75 0 0 1-.6 0L1.2 8.695a.75.75 0 0 1 0-1.39l10.5-4.5Z" /><path d="M18.108 11.649l2.642-1.132v9.233a.75.75 0 0 1-1.5 0v-8.101Z" /><path d="M5.441 12.923A6.75 6.75 0 0 0 12 18a6.75 6.75 0 0 0 6.559-5.077l-5.959 2.554a.75.75 0 0 1-.6 0L5.441 12.923Z" /></svg>` },
+  { id: 'course', label: 'Course', icon: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.25 4.533A9.707 9.707 0 0 0 6 3a9.735 9.735 0 0 0-3.25.555.75.75 0 0 0-.5.707v14.25a.75.75 0 0 0 1 .707A8.237 8.237 0 0 1 6 18.75c1.995 0 3.823.712 5.25 1.903V4.533ZM12.75 20.653A8.237 8.237 0 0 1 18 18.75c1.116 0 2.16.223 3.111.624a.75.75 0 0 0 .889-.738V4.387a.75.75 0 0 0-.5-.707A9.735 9.735 0 0 0 18 3a9.707 9.707 0 0 0-5.25 1.533v16.12Z" /></svg>` },
+] as const
+
+const getActiveModeIcon = computed(() => {
+  const mode = modes.find(m => m.id === activeMode.value)
+  return mode ? mode.icon : modes[0].icon
+})
+
+// Forms
+const facultyForm = ref({ name: '', code: '' })
+const levelForm = ref({ name: '', department_id: '' })
+const groupForm = ref({ name: '', level_id: '', headcount: null as number | null })
+const teacherForm = ref({ full_name: '', email: '', department_id: '', max_hours_per_week: 18 })
+const courseForm = ref({ 
+  name: '', 
+  code: '', 
+  department_id: '', 
+  level_id: '', 
+  num_lectures: 1, 
+  num_td: 2, 
+  num_tp: 0 
+})
+
+async function fetchHelpers() {
+  const [dRes, lRes] = await Promise.all([
+    supabase.from('departments').select('*'),
+    supabase.from('levels').select('*')
+  ])
+  if (dRes.data) departments.value = dRes.data
+  if (lRes.data) levels.value = lRes.data
+}
+
+onMounted(() => {
+  fetchHelpers()
+})
+
+async function submitFaculty() {
+  loading.value = true
+  const { error } = await (supabase.from('departments') as any).insert([facultyForm.value])
+  loading.value = false
+  if (!error) {
+    facultyForm.value = { name: '', code: '' }
+    fetchHelpers()
+    alert('Faculty created successfully!')
+  }
+}
+
+async function submitLevel() {
+  loading.value = true
+  const { error } = await (supabase.from('levels') as any).insert([levelForm.value])
+  loading.value = false
+  if (!error) {
+    levelForm.value = { name: '', department_id: '' }
+    fetchHelpers()
+    alert('Level created successfully!')
+  }
+}
+
+async function submitGroup() {
+  loading.value = true
+  const { error } = await (supabase.from('groups') as any).insert([groupForm.value])
+  loading.value = false
+  if (!error) {
+    groupForm.value = { name: '', level_id: '', headcount: null }
+    alert('Student Group created successfully!')
+  }
+}
+
+async function submitTeacher() {
+  loading.value = true
+  const { error } = await (supabase.from('teachers') as any).insert([teacherForm.value])
+  loading.value = false
+  if (!error) {
+    teacherForm.value = { full_name: '', email: '', department_id: '', max_hours_per_week: 18 }
+    alert('Teacher registered successfully!')
+  }
+}
+
+async function submitCourse() {
+  loading.value = true
+  const { error } = await (supabase.from('courses') as any).insert([courseForm.value])
+  loading.value = false
+  if (!error) {
+    courseForm.value = { name: '', code: '', department_id: '', level_id: '', num_lectures: 1, num_td: 2, num_tp: 0 }
+    alert('Course registered successfully!')
+  }
+}
+</script>
+
+<style scoped>
+.font-heading {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+}
+.scale-up {
+  animation: scaleUp 0.3s ease-out;
+}
+@keyframes scaleUp {
+  from { opacity: 0; transform: scale(0.98); }
+  to { opacity: 1; transform: scale(1); }
+}
+</style>

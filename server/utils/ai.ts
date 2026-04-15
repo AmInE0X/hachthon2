@@ -22,7 +22,7 @@ export async function callAI(systemPrompt: string, userPrompt: string, useCache:
     return await cache.getItem(cacheKey);
   }
 
-  const response = await $fetch<any>(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+  const response = await $fetch<any>(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
