@@ -12,7 +12,8 @@ export default defineNuxtPlugin((nuxtApp) => {
 
   return {
     provide: {
-      supabase
+      // supabase is already provided by @nuxtjs/supabase module!
+      // supabase 
     }
   };
 });

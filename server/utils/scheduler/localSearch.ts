@@ -1,4 +1,4 @@
-import { Session, ScheduleEntities } from '~/types/index'
+import type { Session, ScheduleEntities } from '~~/types/index'
 
 export function localSearch(sessions: Session[], entities: ScheduleEntities, iterations = 500): Session[] {
   let current = [...sessions]

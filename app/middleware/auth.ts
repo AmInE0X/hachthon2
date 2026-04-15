@@ -18,6 +18,6 @@ export default defineNuxtRouteMiddleware(async (to, from) => {
 
   // If going to login but already authenticated
   if (user.value && isAuthRoute) {
-    return navigateTo('/');
+    return navigateTo('/admin');
   }
 });

@@ -94,8 +94,14 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { Conflict } from '~/types/index'
+import type { Conflict } from '~~/types/index'
 import { useConflictsStore } from '~/stores/conflicts'
+import { definePageMeta } from '#imports'
+
+definePageMeta({
+  layout: 'dashboard',
+  middleware: 'auth'
+})
 
 const conflictStore = useConflictsStore()
 

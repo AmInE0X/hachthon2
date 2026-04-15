@@ -42,7 +42,7 @@
 
 <script setup lang="ts">
 import { ref, computed } from 'vue'
-import { Session, Timeslot } from '~/types/index'
+import type { Session, Timeslot } from '~~/types/index'
 
 const props = defineProps<{
   sessions: Session[],

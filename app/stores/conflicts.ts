@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { Conflict } from '~/types/index'
+import type { Conflict } from '~~/types/index'
 
 export const useConflictsStore = defineStore('conflicts', {
   state: () => ({

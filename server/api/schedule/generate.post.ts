@@ -1,8 +1,8 @@
 import { serverSupabaseClient } from '#supabase/server'
-import { greedySchedule } from '~/server/utils/scheduler/greedy'
-import { localSearch } from '~/server/utils/scheduler/localSearch'
-import { detectAllConflicts } from '~/server/utils/scheduler/conflictDetector'
-import { Session, Conflict } from '~/types/index'
+import { greedySchedule } from '~~/server/utils/scheduler/greedy'
+import { localSearch } from '~~/server/utils/scheduler/localSearch'
+import { detectAllConflicts } from '~~/server/utils/scheduler/conflictDetector'
+import type { Session, Conflict } from '~~/types/index'
 import crypto from 'crypto'
 
 export default defineEventHandler(async (event) => {

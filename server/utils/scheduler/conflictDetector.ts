@@ -1,4 +1,4 @@
-import { Session, Conflict, ScheduleEntities, ConflictCode } from '~/types/index'
+import type { Session, Conflict, ScheduleEntities, ConflictCode } from '~~/types/index'
 
 export function detectAllConflicts(sessions: Session[], entities: ScheduleEntities): Conflict[] {
   const conflicts: Conflict[] = []

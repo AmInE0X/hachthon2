@@ -1,4 +1,4 @@
-import { ScheduleEntities, ScheduleResult, Session, Conflict, SessionType, Course, Teacher, Group, Room, Timeslot } from '~/types/index'
+import type { ScheduleEntities, ScheduleResult, Session, Conflict, SessionType, Course, Teacher, Group, Room, Timeslot } from '~~/types/index'
 import { checkRoomType, checkTeacherConflict, checkGroupConflict, getTeacherWeeklyHours, checkRoomConflict } from './constraints'
 import crypto from 'crypto'
 

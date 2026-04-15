@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { Room, Teacher, Course, Group, Timeslot } from '~/types/index'
+import type { Room, Teacher, Course, Group, Timeslot } from '~~/types/index'
 
 export const useEntitiesStore = defineStore('entities', {
   state: () => ({

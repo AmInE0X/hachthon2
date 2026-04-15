@@ -1,4 +1,4 @@
-import { Session } from '~/types/index'
+import type { Session } from '~~/types/index'
 
 export function useExport() {
   async function exportPDF(element: HTMLElement, filename: string) {

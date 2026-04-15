@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { Session, Schedule } from '~/types/index'
+import type { Session, Schedule } from '~~/types/index'
 
 export const useTimetableStore = defineStore('timetable', {
   state: () => ({

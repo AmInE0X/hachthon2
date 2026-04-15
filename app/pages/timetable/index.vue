@@ -69,6 +69,12 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useScheduler } from '~/composables/useScheduler'
+import { definePageMeta } from '#imports'
+
+definePageMeta({
+  layout: 'dashboard',
+  middleware: 'auth'
+})
 
 const scheduler = useScheduler()
 

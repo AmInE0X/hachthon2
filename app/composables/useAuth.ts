@@ -6,7 +6,7 @@ const user = ref<User | null>(null);
 const authInitialized = ref(false);
 
 export const useAuth = () => {
-  const { $supabase } = useNuxtApp();
+  const $supabase = useSupabaseClient();
   const loading = ref(false);
   const error = ref('');
 

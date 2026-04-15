@@ -1,4 +1,4 @@
-import { Session, Room, SessionType, RoomType } from '~/types/index'
+import type { Session, Room, SessionType, RoomType } from '~~/types/index'
 
 export function checkRoomConflict(sessions: Session[], newSession: Partial<Session>): boolean {
   return sessions.some(s => 

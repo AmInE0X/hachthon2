@@ -15,7 +15,11 @@ export default defineNuxtConfig({
     geminiApiKey: process.env.GEMINI_API_KEY,
     public: {
       supabaseUrl: process.env.VITE_SUPABASE_URL || 'http://localhost:54321',
-      supabaseKey: process.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key'
+      supabaseKey: process.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key',
+      supabase: {
+        url: process.env.VITE_SUPABASE_URL || 'http://localhost:54321',
+        key: process.env.VITE_SUPABASE_ANON_KEY || 'your-anon-key',
+      }
     }
   }
 });

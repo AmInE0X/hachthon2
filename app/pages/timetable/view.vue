@@ -63,6 +63,12 @@ import { useEntitiesStore } from '~/stores/entities'
 import { useConflictsStore } from '~/stores/conflicts'
 import { useExport } from '~/composables/useExport'
 import Grid from '~/components/timetable/Grid.vue'
+import { definePageMeta } from '#imports'
+
+definePageMeta({
+  layout: 'dashboard',
+  middleware: 'auth'
+})
 
 const route = useRoute()
 const timetableStore = useTimetableStore()

@@ -71,6 +71,12 @@
 
 <script setup lang="ts">
 import { ref, nextTick } from 'vue'
+import { definePageMeta } from '#imports'
+
+definePageMeta({
+  layout: 'dashboard',
+  middleware: 'auth'
+})
 
 const input = ref('')
 const loading = ref(false)

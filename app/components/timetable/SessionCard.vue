@@ -35,7 +35,7 @@
 <script setup lang="ts">
 import { ref, computed, watchEffect } from 'vue'
 import { useMouse } from '@vueuse/core'
-import { Session } from '~/types/index'
+import type { Session } from '~~/types/index'
 import { useConflictsStore } from '~/stores/conflicts'
 
 const props = defineProps<{

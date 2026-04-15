@@ -94,7 +94,7 @@ const handleLogin = async () => {
   
   if (result.success) {
     toastSuccess('Signed in successfully!');
-    navigateTo('/');
+    navigateTo('/admin');
   } else {
     toastError(result.error || 'Failed to sign in');
   }
