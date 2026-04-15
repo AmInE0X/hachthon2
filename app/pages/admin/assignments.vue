@@ -7,9 +7,20 @@
         <h1 class="text-4xl font-black text-slate-900 tracking-tight uppercase font-heading">Assignment <span class="text-indigo-600">Matrix</span></h1>
         <p class="text-sm text-slate-500 mt-1 font-medium">Link faculty to courses and student groups to fuel the scheduling engine.</p>
       </div>
-      <div v-if="saving" class="flex items-center gap-2 bg-indigo-50 px-4 py-2 rounded-xl text-indigo-600 font-black text-[0.6rem] uppercase tracking-widest animate-pulse">
-         <span class="loading loading-ring loading-xs"></span>
-         Synchronizing Neural Links...
+      <div class="flex items-center gap-4">
+        <button 
+          v-if="hasChanges"
+          @click="saveAllAssignments" 
+          :disabled="saving"
+          class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 transition-all scale-up"
+        >
+           <span v-if="saving" class="loading loading-spinner loading-xs"></span>
+           {{ saving ? 'Synchronizing...' : 'Save Matrix Changes' }}
+        </button>
+        <div v-else-if="saving" class="flex items-center gap-2 bg-indigo-50 px-4 py-2 rounded-xl text-indigo-600 font-black text-[0.6rem] uppercase tracking-widest animate-pulse">
+           <span class="loading loading-ring loading-xs"></span>
+           Auto-Saving Neural Links...
+        </div>
       </div>
     </div>
 
@@ -111,6 +122,8 @@ const groups = ref<any[]>([])
 const departments = ref<any[]>([])
 const levels = ref<any[]>([])
 const assignments = ref<any[]>([])
+const localAssignments = ref<any[]>([]) // Working copy
+const hasChanges = ref(false)
 
 // Filter State
 const selectedDept = ref('')
@@ -133,7 +146,10 @@ async function fetchData() {
     if (gRes.data) groups.value = gRes.data
     if (dRes.data) departments.value = dRes.data
     if (lRes.data) levels.value = lRes.data
-    if (aRes.data) assignments.value = aRes.data
+    if (aRes.data) {
+       assignments.value = aRes.data
+       localAssignments.value = JSON.parse(JSON.stringify(aRes.data))
+    }
   } finally {
     loading.value = false
   }
@@ -158,35 +174,49 @@ const getDeptName = (id: string) => departments.value.find(d => d.id === id)?.na
 const getLevelName = (id: string) => levels.value.find(l => l.id === id)?.name || 'N/A'
 
 const getAssignment = (courseId: string, groupId: string) => {
-  const found = assignments.value.find(a => a.course_id === courseId && a.group_id === groupId)
+  const found = localAssignments.value.find(a => a.course_id === courseId && a.group_id === groupId)
   return found?.teacher_id || ''
 }
 
-async function updateAssignment(courseId: string, groupId: string, teacherId: string) {
+function updateAssignment(courseId: string, groupId: string, teacherId: string) {
+  hasChanges.value = true
+  const existingIdx = localAssignments.value.findIndex(a => a.course_id === courseId && a.group_id === groupId)
+  
+  if (!teacherId) {
+    if (existingIdx > -1) localAssignments.value.splice(existingIdx, 1)
+  } else {
+    if (existingIdx > -1) {
+      localAssignments.value[existingIdx].teacher_id = teacherId
+    } else {
+      localAssignments.value.push({ course_id: courseId, group_id: groupId, teacher_id: teacherId })
+    }
+  }
+}
+
+async function saveAllAssignments() {
   saving.value = true
   try {
-    if (!teacherId) {
-      // Remove existing assignment
-      await (supabase.from('course_teacher_assignments') as any)
-        .delete()
-        .eq('course_id', courseId)
-        .eq('group_id', groupId)
-      
-      assignments.value = assignments.value.filter(a => !(a.course_id === courseId && a.group_id === groupId))
+    // 1. Clear existing assignments (or we could do a complex diff)
+    // To be safe and simple: delete all current assignments and re-insert the local state
+    // But better: insert upsert logic
+    if (localAssignments.value.length === 0) {
+       // If local is empty, just clear the table
+       await (supabase.from('course_teacher_assignments') as any).delete().neq('id', '00000000-0000-0000-0000-000000000000')
     } else {
-      // Upsert assignment
-      const payload = { course_id: courseId, group_id: groupId, teacher_id: teacherId }
-      const { data, error } = await (supabase.from('course_teacher_assignments') as any)
-        .upsert(payload, { onConflict: 'course_id,group_id' }) // Assuming unique constraint exists, else we delete then insert
-      
-      // Since upsert might fail if the constraint isn't exactly 'course_id,group_id', standard manual check:
-      const existingIdx = assignments.value.findIndex(a => a.course_id === courseId && a.group_id === groupId)
-      if (existingIdx > -1) {
-          assignments.value[existingIdx].teacher_id = teacherId
-      } else {
-          assignments.value.push(payload)
-      }
+       // Standard batch replace: Delete then Insert (simplest for schema without strict complex keys in all envs)
+       // This ensures the current state is EXACTLY what the user sees in the matrix
+       await (supabase.from('course_teacher_assignments') as any).delete().neq('id', '00000000-0000-0000-0000-000000000000')
+       await (supabase.from('course_teacher_assignments') as any).insert(localAssignments.value.map(a => ({
+         course_id: a.course_id,
+         group_id: a.group_id,
+         teacher_id: a.teacher_id
+       })))
     }
+    
+    // Sync permanent state
+    assignments.value = JSON.parse(JSON.stringify(localAssignments.value))
+    hasChanges.value = false
+    alert('Matrix synchronized successfully! The scheduler is now updated.')
   } catch (err) {
     console.error('Logic Violation in Assignment Matrix:', err)
   } finally {

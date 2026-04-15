@@ -7,7 +7,8 @@ export default defineEventHandler(async (event) => {
   // 1. Resolve Schedule ID (Fallback to latest if not provided)
   let activeScheduleId = body.scheduleId
   if (!activeScheduleId) {
-    const { data: latest } = await supabase.from('schedules').select('id').order('generated_at', { ascending: false }).limit(1).single()
+    const { data } = await supabase.from('schedules').select('id').order('generated_at', { ascending: false }).limit(1).single()
+    const latest = data as { id: string } | null
     if (latest) activeScheduleId = latest.id
   }
 

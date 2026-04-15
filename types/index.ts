@@ -1,7 +1,8 @@
 export type SessionType = 'lecture' | 'td' | 'tp'
 export type RoomType = 'amphitheatre' | 'classroom' | 'lab'
 export type ConflictCode = 'ROOM_DOUBLE_BOOK' | 'TEACHER_OVERLOAD' | 'TEACHER_DOUBLE_BOOK' | 
-  'GROUP_OVERLAP' | 'WRONG_ROOM_TYPE' | 'CAPACITY_EXCEEDED' | 'CONSECUTIVE_LIMIT'
+  'GROUP_OVERLAP' | 'WRONG_ROOM_TYPE' | 'CAPACITY_EXCEEDED' | 'CONSECUTIVE_LIMIT' |
+  'GROUP_DAILY_OVERLOAD' | 'ROOM_TYPE_MISMATCH' | 'ROOM_CAPACITY_VIOLATION' | 'UNPLACED_SESSION'
 export type UserRole = 'admin' | 'department_head' | 'teacher' | 'student'
 
 export interface Building { 

@@ -137,6 +137,7 @@
 import { ref, watch, onMounted, computed } from 'vue'
 import { definePageMeta, useSupabaseClient, navigateTo, useRoute } from '#imports'
 import { useTimetableStore } from '~~/app/stores/timetable'
+import type { Timeslot } from '~~/types'
 
 definePageMeta({
   layout: 'dashboard',
@@ -153,26 +154,29 @@ const viewPerspective = ref<'all' | 'teacher' | 'room' | 'group'>('all')
 const selectionId = ref('')
 const selectionList = ref<any[]>([])
 
-const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const timeslots = ref<any[]>([])
+const days = ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday']
+const timeslots = ref<Timeslot[]>([])
 
 onMounted(async () => {
   if (scheduleId.value) {
     await timetableStore.fetchSchedule(scheduleId.value)
   }
   const { data } = await supabase.from('timeslots').select('*').order('day').order('slot_index')
+  const timeslotData = data as Timeslot[] | null
+  
   // We only need the unique slot_indices for the rows, assuming same for all days
-  const uniqueSlots = []
-  const seen = new Set()
-  if (data) {
-    for (const s of data) {
+  const uniqueSlots: Timeslot[] = []
+  const seen = new Set<number>()
+  
+  if (timeslotData) {
+    for (const s of timeslotData) {
        if (!seen.has(s.slot_index)) {
           uniqueSlots.push(s)
           seen.add(s.slot_index)
        }
     }
   }
-  timeslots.value = uniqueSlots.sort((a,b) => a.slot_index - b.slot_index)
+  timeslots.value = uniqueSlots.sort((a, b) => a.slot_index - b.slot_index)
 })
 
 watch(viewPerspective, async (newVal) => {

@@ -291,6 +291,7 @@ const loading = ref(false)
 const departments = ref<any[]>([])
 const levels = ref<any[]>([])
 const buildings = ref<any[]>([])
+const courses = ref<any[]>([])
 const activeMode = ref('faculty')
 const formError = ref<string | null>(null)
 
@@ -327,14 +328,16 @@ const buildingForm = ref({ name: '', location: '' })
 const roomForm = ref({ building_id: '', code: '', type: 'classroom', capacity: 30 })
 
 async function fetchHelpers() {
-  const [dRes, lRes, bRes] = await Promise.all([
+  const [dRes, lRes, bRes, cRes] = await Promise.all([
     supabase.from('departments').select('*').order('name'),
     supabase.from('levels').select('*').order('name'),
-    supabase.from('buildings').select('*').order('name')
+    supabase.from('buildings').select('*').order('name'),
+    supabase.from('courses').select('*').order('name')
   ])
   if (dRes.data) departments.value = dRes.data
   if (lRes.data) levels.value = lRes.data
   if (bRes.data) buildings.value = bRes.data
+  if (cRes.data) courses.value = cRes.data
 }
 
 onMounted(() => {
@@ -413,11 +416,13 @@ async function submitTeacher() {
       .select('id, level_id')
       .in('level_id', levelIds)
     
-    if (targetGroups && targetGroups.length > 0) {
+    const typedGroups = targetGroups as Group[] | null
+    
+    if (typedGroups && typedGroups.length > 0) {
       const assignmentsToInsert = []
       for (const courseId of teacherForm.value.courseIds) {
         const course = selectedCourses.find(c => c.id === courseId)
-        const groupsAtLevel = targetGroups.filter(g => g.level_id === course.level_id)
+        const groupsAtLevel = typedGroups.filter(g => g.level_id === course.level_id)
         
         for (const group of groupsAtLevel) {
           assignmentsToInsert.push({

@@ -1,17 +1,18 @@
 import type { ScheduleEntities, ScheduleResult, Session, Conflict, SessionType, Course, Teacher, Group, Room, Timeslot } from '~~/types/index'
-import { checkRoomType, checkTeacherConflict, checkGroupConflict, getTeacherWeeklyHours, checkRoomConflict } from './constraints'
+import { checkRoomType, checkTeacherConflict, checkGroupConflict, getTeacherWeeklyHours, checkRoomConflict, getGroupDailyHours } from './constraints'
 import crypto from 'crypto'
+
 
 export async function greedySchedule(entities: ScheduleEntities): Promise<ScheduleResult> {
   const { courses, teachers, rooms, groups, timeslots, assignments } = entities
   const sessions: Partial<Session>[] = []
   const conflicts: Partial<Conflict>[] = []
   
-  // Sort courses by difficulty (most constrained first)
-  const sortedAssignments = assignments.sort((a, b) => {
-    const aConstraints = countConstraints(a, entities)
-    const bConstraints = countConstraints(b, entities)
-    return bConstraints - aConstraints
+  // Sort assignments by Group Headcount (Larger Groups First optimization)
+  const sortedAssignments = [...assignments].sort((a, b) => {
+    const groupA = groups.find(g => g.id === a.group_id)
+    const groupB = groups.find(g => g.id === b.group_id)
+    return (groupB?.headcount || 0) - (groupA?.headcount || 0)
   })
   
   for (const assignment of sortedAssignments) {
@@ -30,41 +31,43 @@ export async function greedySchedule(entities: ScheduleEntities): Promise<Schedu
     for (const type of sessionTypes) {
       const placed = tryPlaceSession({ course, teacher, group, type, sessions, rooms, timeslots, entities })
       if (placed) {
-        sessions.push(placed)
+        sessions.push(placed as Session)
       } else {
-        conflicts.push(createConflict('TEACHER_OVERLOAD', []))
+        conflicts.push(createConflict('UNPLACED_SESSION', [assignment.course_id]))
       }
     }
   }
   
-  return { sessions, conflicts }
-}
-
-function countConstraints(assignment: any, entities: ScheduleEntities): number {
-  const teacher = entities.teachers.find(t => t.id === assignment.teacher_id)
-  return teacher && teacher.max_hours_per_week < 10 ? 1 : 0
+  return { sessions: sessions as Session[], conflicts: conflicts as Conflict[] }
 }
 
 function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timeslots, entities }: { course: Course, teacher: Teacher, group: Group, type: SessionType, sessions: Partial<Session>[], rooms: Room[], timeslots: Timeslot[], entities: ScheduleEntities }): Partial<Session> | null {
-  const validRooms = rooms.filter(r => checkRoomType(r, type) && r.capacity >= group.headcount)
+  const validRooms = rooms.filter(r => checkRoomType(r, type, group.headcount))
   
-  // Prefer soft constraints: avoid last slot, spread across week
+  // Neural Gravity Scoring: Avoid gaps and spread logically
   const orderedSlots = [...timeslots].sort((a, b) => {
-    const aScore = softConstraintScore(a, teacher, sessions as Session[], timeslots)
-    const bScore = softConstraintScore(b, teacher, sessions as Session[], timeslots)
+    const aScore = softConstraintScore(a, group, sessions as Session[], timeslots)
+    const bScore = softConstraintScore(b, group, sessions as Session[], timeslots)
     return bScore - aScore
   })
   
   for (const timeslot of orderedSlots) {
-    // Check teacher unavailability
+    // Hard Constraint: Teacher Availability
     if (entities.unavailability.some(u => u.teacher_id === teacher.id && u.day === timeslot.day && u.slot_index === timeslot.slot_index)) continue
+    
+    // Hard Constraint: 9h Weekly Limit for Teacher
+    if (getTeacherWeeklyHours(sessions as Session[], teacher.id) >= 9) continue
+    
+    // Hard Constraint: 6h Daily Limit for Group
+    if (getGroupDailyHours(sessions as Session[], group.id, timeslot.day, timeslots) >= 6) continue
+
     if (checkTeacherConflict(sessions as Session[], { teacher_id: teacher.id, timeslot_id: timeslot.id })) continue
     if (checkGroupConflict(sessions as Session[], { group_id: group.id, timeslot_id: timeslot.id })) continue
-    if (getTeacherWeeklyHours(sessions as Session[], teacher.id) >= teacher.max_hours_per_week) continue
     
     for (const room of validRooms) {
       if (checkRoomConflict(sessions as Session[], { room_id: room.id, timeslot_id: timeslot.id })) continue
       return {
+        id: crypto.randomUUID(),
         course_id: course.id, 
         teacher_id: teacher.id, 
         room_id: room.id,
@@ -78,17 +81,28 @@ function tryPlaceSession({ course, teacher, group, type, sessions, rooms, timesl
   return null
 }
 
-function softConstraintScore(timeslot: Timeslot, teacher: Teacher, sessions: Session[], timeslots: Timeslot[]): number {
+function softConstraintScore(timeslot: Timeslot, group: Group, sessions: Session[], timeslots: Timeslot[]): number {
   let score = 10
-  if (timeslot.slot_index === 5) score -= 3 // avoid last slot
   
-  const dayCount = sessions.filter(s => {
-    if (s.teacher_id !== teacher.id) return false
+  // Penalty for late slots
+  if (timeslot.slot_index >= 4) score -= 5 
+
+  // Gap Avoidance Density Bonus: Check adjacency for this group
+  const sameDaySessions = sessions.filter(s => {
+    if (s.group_id !== group.id) return false
     const ts = timeslots.find(t => t.id === s.timeslot_id)
     return ts?.day === timeslot.day
-  }).length
+  })
+
+  const hasAdjacent = sameDaySessions.some(s => {
+    const ts = timeslots.find(t => t.id === s.timeslot_id)
+    return ts && Math.abs(ts.slot_index - timeslot.slot_index) === 1
+  })
+
+  // Gravity Bonus: if adjacent, score high to avoid gaps
+  if (hasAdjacent) score += 20
+  else if (sameDaySessions.length > 0) score -= 10 // avoid starting a new cluster if possible
   
-  if (dayCount > 3) score -= 2 // spread across week
   return score
 }
 

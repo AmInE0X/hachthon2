@@ -28,12 +28,41 @@ export function detectAllConflicts(sessions: Session[], entities: ScheduleEntiti
     }
   })
   
-  // TEACHER_OVERLOAD
+  // TEACHER_OVERLOAD (9h weekly limit)
   const teacherSessions = groupBy(sessions, s => s.teacher_id)
   Object.entries(teacherSessions).forEach(([teacherId, teacherSess]) => {
-    const teacher = entities.teachers.find(t => t.id === teacherId)
-    if (teacher && teacherSess.length * 1.5 > teacher.max_hours_per_week) {
-      conflicts.push(conflictBase('TEACHER_OVERLOAD', 'error', teacherSess, `Teacher overload: ${teacher.full_name}`))
+    if (teacherSess.length * 1.5 > 9) {
+      conflicts.push(conflictBase('TEACHER_OVERLOAD', 'error', teacherSess, `Teacher exceeds 9h weekly maximum`))
+    }
+  })
+
+  // GROUP_DAILY_OVERLOAD (6h daily limit)
+  const groupDaySessions = groupBy(sessions, s => {
+    const ts = entities.timeslots.find(t => t.id === s.timeslot_id)
+    return `${s.group_id}-${ts?.day}`
+  })
+  Object.values(groupDaySessions).forEach(sessGroup => {
+    if (sessGroup.length * 1.5 > 6) {
+      conflicts.push(conflictBase('GROUP_DAILY_OVERLOAD' as any, 'error', sessGroup, `Group exceeds 6h daily maximum`))
+    }
+  })
+
+  // ROOM_TYPE_MISMATCH & CAPACITY_VIOLATION
+  sessions.forEach(s => {
+    const room = entities.rooms.find(r => r.id === s.room_id)
+    const group = entities.groups.find(g => g.id === s.group_id)
+    if (room && group) {
+      // Capacity check
+      if (group.headcount > room.capacity) {
+        conflicts.push(conflictBase('ROOM_CAPACITY_VIOLATION' as any, 'error', [s], `Room capacity exceeded`))
+      }
+      // Type mapping check
+      if (s.type === 'lecture' && room.type !== 'amphitheatre') {
+         conflicts.push(conflictBase('ROOM_TYPE_MISMATCH' as any, 'error', [s], `Lecture requires Amphitheatre`))
+      }
+      if (group.headcount > 90 && room.type !== 'amphitheatre') {
+         conflicts.push(conflictBase('ROOM_TYPE_MISMATCH' as any, 'error', [s], `Groups over 90 require Amphitheatre`))
+      }
     }
   })
   
