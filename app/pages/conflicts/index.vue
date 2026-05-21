@@ -27,7 +27,7 @@
       
       <!-- Statistics Summary -->
       <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div class="bg-red-50/50 rounded-xl p-5 flex items-center gap-4 border border-red-100 border-l-4 border-l-red-600 shadow-sm relative overflow-hidden">
+        <div class="bg-red-50/50 rounded-xl p-5 flex items-center gap-4 border border-red-100 border-l-4 border-l-red-600 relative overflow-hidden">
           <div class="bg-red-600 text-white rounded-full p-2.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
           </div>
@@ -37,7 +37,7 @@
           </div>
         </div>
         
-        <div class="bg-amber-50/50 rounded-xl p-5 flex items-center gap-4 border border-amber-100 border-l-4 border-l-amber-500 shadow-sm">
+        <div class="bg-amber-50/50 rounded-xl p-5 flex items-center gap-4 border border-amber-100 border-l-4 border-l-amber-500">
           <div class="bg-amber-500 text-white rounded-lg p-2.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
           </div>
@@ -47,7 +47,7 @@
           </div>
         </div>
         
-        <div class="bg-emerald-50/50 rounded-xl p-5 flex items-center gap-4 border border-emerald-100 border-l-4 border-l-emerald-500 shadow-sm">
+        <div class="bg-emerald-50/50 rounded-xl p-5 flex items-center gap-4 border border-emerald-100 border-l-4 border-l-emerald-500">
           <div class="bg-emerald-50 dark:bg-slate-8000 text-white rounded-full p-2.5">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>
           </div>
@@ -78,21 +78,21 @@
 
       <!-- Main Conflict Feed -->
       <div class="space-y-6 mt-2 min-h-[400px]">
-        <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm">
+        <div v-if="loading" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800">
             <span class="loading loading-ring loading-lg text-indigo-600 mb-4"></span>
             <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Parsing Scheduling Neural Network...</p>
         </div>
 
-        <div v-else-if="filteredConflicts.length === 0" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm text-slate-400">
+        <div v-else-if="filteredConflicts.length === 0" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 text-slate-400">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 opacity-10 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
             <p class="font-bold uppercase tracking-widest text-sm">System Healthy. No Conflicts found.</p>
         </div>
 
-        <div v-for="conflict in filteredConflicts" :key="conflict.id" class="bg-white dark:bg-slate-900 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex p-6 relative overflow-hidden group">
+        <div v-for="conflict in filteredConflicts" :key="conflict.id" class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex p-6 relative overflow-hidden group">
           <div class="absolute left-0 top-0 w-1.5 h-full transition-all" :class="conflict.severity === 'error' ? 'bg-red-600' : 'bg-amber-500'"></div>
           
           <div class="w-12 shrink-0 pt-1 flex justify-center">
-            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm shadow-sm" :class="conflict.severity === 'error' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'">
+            <div class="w-8 h-8 rounded-full flex items-center justify-center font-bold text-sm" :class="conflict.severity === 'error' ? 'bg-red-600 text-white' : 'bg-amber-500 text-white'">
               {{ conflict.severity === 'error' ? '!' : '?' }}
             </div>
           </div>
@@ -112,7 +112,7 @@
             
             <!-- Involved Sessions -->
             <div class="flex flex-wrap gap-4 mb-2">
-              <div v-for="sid in conflict.session_ids" :key="sid" class="flex items-center gap-3 border border-slate-100 dark:border-slate-800 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-xl py-3 px-4 min-w-[280px] shadow-sm">
+              <div v-for="sid in conflict.session_ids" :key="sid" class="flex items-center gap-3 border border-slate-100 dark:border-slate-800 dark:border-slate-800 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-xl py-3 px-4 min-w-[280px]">
                 <div class="bg-indigo-100 text-indigo-600 p-2 rounded-lg font-black text-xs">{{ sid.substring(0, 2).toUpperCase() }}</div>
                 <div>
                    <div class="text-[0.65rem] font-black text-indigo-600 tracking-wider mb-0.5 uppercase">{{ getSession(sid)?.course?.code }}: {{ getSession(sid)?.course?.name }}</div>
@@ -130,7 +130,7 @@
               </h3>
               
               <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div v-for="(sol, idx) in aiSolutions[conflict.id]" :key="idx" class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition-shadow">
+                <div v-for="(sol, idx) in aiSolutions[conflict.id]" :key="idx" class="bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl p-5 flex flex-col justify-between transition-">
                   <div>
                     <div class="flex justify-between items-center mb-3">
                       <span class="text-emerald-700 bg-emerald-50 dark:bg-slate-800 text-[10px] font-black px-2 py-1 rounded tracking-widest uppercase">{{ idx === 0 ? 'Optimal' : 'Alternative' }}</span>
@@ -139,7 +139,7 @@
                     <h4 class="font-black text-sm text-slate-800 dark:text-white dark:text-white mb-1 uppercase">{{ sol.title }}</h4>
                     <p class="text-xs text-slate-500 dark:text-slate-400 dark:text-slate-400 leading-relaxed font-medium">{{ sol.description }}</p>
                   </div>
-                  <button @click="applySolution(conflict.id, sol)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-[0.7rem] font-black mt-5 transition shadow-indigo-100 shadow-lg tracking-widest uppercase">
+                  <button @click="applySolution(conflict.id, sol)" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg py-2.5 text-[0.7rem] font-black mt-5 transition tracking-widest uppercase">
                     Apply Fix
                   </button>
                 </div>
@@ -151,7 +151,7 @@
             <button 
               @click="getAiFix(conflict)"
               :disabled="loadingAi === conflict.id"
-              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-3 px-4 text-xs font-black flex items-center justify-center gap-2 shadow-xl shadow-indigo-100 transition active:scale-95 disabled:opacity-50"
+              class="w-full bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl py-3 px-4 text-xs font-black flex items-center justify-center gap-2 transition active:scale-95 disabled:opacity-50"
             >
               <svg v-if="loadingAi === conflict.id" class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
               <svg v-else xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" /></svg>

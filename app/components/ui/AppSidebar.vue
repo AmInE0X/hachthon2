@@ -1,16 +1,16 @@
 <template>
   <aside 
-    class="bg-[#111827] text-slate-300 border-r border-[#1f2937] flex flex-col transition-all duration-300 relative z-20"
+    class="bg-base-100 text-base-content border-r border-base-200 flex flex-col transition-all duration-300 relative z-20"
     :class="collapsed ? 'w-20' : 'w-64'"
   >
     <!-- Brand / Header -->
-    <div class="h-16 flex flex-col justify-center px-6 border-b border-[#1f2937] shrink-0">
+    <div class="h-16 flex flex-col justify-center px-6 border-b border-base-200 shrink-0">
       <div v-show="!collapsed" class="overflow-hidden flex-1 flex flex-col justify-center">
         <slot name="brand">
-          <span class="font-bold text-xl whitespace-nowrap text-white flex items-center">
+          <span class="font-bold text-xl whitespace-nowrap text-base-content flex items-center">
             ChronoGrid
           </span>
-          <span class="text-[0.65rem] tracking-widest text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase mt-0.5">University Engine</span>
+          <span class="text-[0.65rem] tracking-widest text-base-content/50 uppercase mt-0.5">University Engine</span>
         </slot>
       </div>
     </div>

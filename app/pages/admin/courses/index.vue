@@ -8,11 +8,11 @@
         <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1 font-medium">Manage course weights, session distribution, and departmental curricula.</p>
       </div>
       <div class="flex items-center gap-3">
-        <button @click="exportCSV" class="h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 text-slate-700 dark:text-slate-200 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 shadow-sm gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
+        <button @click="exportCSV" class="h-12 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 text-slate-700 dark:text-slate-200 dark:text-slate-200 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
           Export CSV
         </button>
-        <button @click="navigateTo('/data')" class="h-12 bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-xl shadow-indigo-100 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
+        <button @click="navigateTo('/data')" class="h-12 bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Manage Data
         </button>
@@ -43,7 +43,7 @@
     </div>
 
     <!-- Main List Container -->
-    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm overflow-hidden min-h-[500px]">
+    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 overflow-hidden min-h-[500px]">
       <!-- Header Row -->
       <div class="grid grid-cols-12 gap-4 px-10 py-5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border-b border-slate-100 dark:border-slate-800 dark:border-slate-800 text-[0.6rem] font-black text-slate-400 uppercase tracking-[0.2em]">
         <div class="col-span-2">Node Code</div>
@@ -93,7 +93,7 @@
           </div>
         </div>
         <div class="col-span-2 flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
-          <button @click="deleteCourse(course.id)" class="w-10 h-10 rounded-xl bg-red-50 dark:bg-slate-800 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all shadow-sm">
+          <button @click="deleteCourse(course.id)" class="w-10 h-10 rounded-xl bg-red-50 dark:bg-slate-800 text-red-600 flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
           </button>
         </div>

@@ -17,7 +17,7 @@
 
     <!-- Connectivity Bar -->
     <div class="bg-[#F4F7FE] py-3 flex justify-center shrink-0">
-        <div class="bg-white dark:bg-slate-900 px-4 py-1.5 rounded-full shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-2">
+        <div class="bg-white dark:bg-slate-900 px-4 py-1.5 rounded-full border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-2">
             <div class="w-2 h-2 rounded-full bg-emerald-50 dark:bg-slate-8000 animate-pulse"></div>
             <span class="text-[0.6rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase tracking-widest">Connected to: ChronoGrid Schedule Data</span>
         </div>
@@ -28,10 +28,10 @@
       
       <!-- Greeting / Bot Message -->
       <div class="flex gap-4 max-w-4xl">
-        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg">
+        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm space-y-4">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 space-y-4">
           <h2 class="text-2xl font-black text-slate-800 dark:text-white dark:text-white tracking-tight">Hello, Professor.</h2>
           <p class="text-slate-500 dark:text-slate-400 dark:text-slate-400 font-medium leading-relaxed">I’ve analyzed the current university schedule for Semester 2. I can help you detect scheduling conflicts, optimize room allocations, or export specific faculty views. What can I help you with today?</p>
         </div>
@@ -41,19 +41,19 @@
       <div v-for="(msg, idx) in messages" :key="idx" :class="msg.role === 'user' ? 'flex justify-end pr-2' : 'flex gap-4 max-w-4xl'">
         <template v-if="msg.role === 'user'">
            <div class="flex gap-4 max-w-2xl">
-              <div class="bg-indigo-600 text-white rounded-3xl p-6 px-8 shadow-xl shadow-indigo-100">
+              <div class="bg-indigo-600 text-white rounded-3xl p-6 px-8">
                 <p class="text-sm font-bold leading-relaxed">{{ msg.content }}</p>
               </div>
-              <div class="w-10 h-10 shrink-0 bg-indigo-50 dark:bg-slate-8000 rounded-xl flex items-center justify-center text-white shadow-lg">
+              <div class="w-10 h-10 shrink-0 bg-indigo-50 dark:bg-slate-8000 rounded-xl flex items-center justify-center text-white">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
               </div>
            </div>
         </template>
         <template v-else>
-           <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg">
+           <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><circle cx="12" cy="5" r="2"/><path d="M12 7v4"/></svg>
            </div>
-           <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm space-y-6 w-full max-w-3xl">
+           <div class="bg-white dark:bg-slate-900 rounded-3xl p-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 space-y-6 w-full max-w-3xl">
               <div class="space-y-4">
                 <p class="text-slate-500 dark:text-slate-400 dark:text-slate-400 font-medium leading-relaxed" v-html="msg.content"></p>
                 
@@ -84,7 +84,7 @@
                 </div>
 
                 <div v-if="msg.type === 'conflicts'" class="flex gap-2">
-                   <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-[0.65rem] font-black px-6 py-2.5 rounded-xl shadow-lg shadow-indigo-100 flex items-center gap-2 transition-all uppercase tracking-widest">
+                   <button class="bg-indigo-600 hover:bg-indigo-700 text-white text-[0.65rem] font-black px-6 py-2.5 rounded-xl flex items-center gap-2 transition-all uppercase tracking-widest">
                       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 rotate-45" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 2v20M2 12h20"/></svg>
                       Auto-Resolve Both
                    </button>
@@ -99,10 +99,10 @@
 
       <!-- Thinking State -->
       <div v-if="loading" class="flex gap-4">
-        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white shadow-lg animate-pulse">
+        <div class="w-10 h-10 shrink-0 bg-slate-800 rounded-xl flex items-center justify-center text-white animate-pulse">
            <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41m12.72-12.72l-1.41 1.41"/></svg>
         </div>
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 px-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm italic text-slate-400 font-bold text-sm">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 px-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 italic text-slate-400 font-bold text-sm">
            Thinking...
         </div>
       </div>
@@ -112,14 +112,14 @@
     <footer class="shrink-0 pb-8 px-8 lg:px-24 space-y-4">
        <!-- Quick Chips -->
        <div class="flex gap-3 overflow-x-auto pb-2 no-scrollbar">
-          <button v-for="chip in chips" :key="chip.text" @click="input = chip.text" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 px-5 py-2 rounded-xl text-[0.7rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 transition-all flex items-center gap-2 shadow-sm whitespace-nowrap uppercase tracking-widest">
+          <button v-for="chip in chips" :key="chip.text" @click="input = chip.text" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 dark:border-slate-700 px-5 py-2 rounded-xl text-[0.7rem] font-black text-slate-500 dark:text-slate-400 dark:text-slate-400 hover:border-indigo-400 hover:text-indigo-600 transition-all flex items-center gap-2 whitespace-nowrap uppercase tracking-widest">
              <div v-html="chip.icon" class="w-3.5 h-3.5 text-slate-400"></div>
              {{ chip.text }}
           </button>
        </div>
 
        <!-- Input Bar -->
-       <div class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-2xl shadow-indigo-100/30 rounded-3xl p-2 flex items-center">
+       <div class="relative bg-white dark:bg-slate-900 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-3xl p-2 flex items-center">
           <button class="p-3 text-slate-400 hover:text-indigo-600 transition-colors pl-4">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2.13 2.13 0 1 1-3-3l8.5-8.48"/></svg>
           </button>
@@ -130,7 +130,7 @@
             placeholder="Ask ChronoGrid AI to optimize your timetable..." 
             class="flex-1 bg-transparent border-none py-5 px-4 font-bold text-slate-600 dark:text-slate-300 dark:text-slate-300 placeholder:text-slate-300 outline-none" 
           />
-          <button @click="sendMessage" :disabled="!input.trim() || loading" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white w-12 h-12 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-200 transition-all active:scale-95 ml-2">
+          <button @click="sendMessage" :disabled="!input.trim() || loading" class="bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 text-white w-12 h-12 rounded-2xl flex items-center justify-center transition-all active:scale-95 ml-2">
             <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 2L11 13M22 2L15 22L11 13L2 9L22 2Z"/></svg>
           </button>
        </div>

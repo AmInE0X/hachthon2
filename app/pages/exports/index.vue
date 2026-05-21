@@ -21,10 +21,10 @@
       </p>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 ">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
       <!-- Primary Configuration -->
       <div class="lg:col-span-2 space-y-6">
-        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 shadow-sm border border-[#f1f5f9] relative overflow-hidden group h-full">
+        <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 border border-[#f1f5f9] relative overflow-hidden group h-full">
             <div class="absolute -right-20 -top-20 w-64 h-64 bg-indigo-50/50 rounded-full group-hover:scale-110 transition-transform duration-700"></div>
             
             <div class="relative z-10">
@@ -53,7 +53,7 @@
                                     :key="f"
                                     @click="exportFormat = f"
                                     class="flex-1 py-3 rounded-xl text-xs font-black transition-all uppercase tracking-widest"
-                                    :class="exportFormat === f ? 'bg-white dark:bg-slate-900 text-indigo-600 shadow-sm' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
+                                    :class="exportFormat === f ? 'bg-white dark:bg-slate-900 text-indigo-600 ' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
                                 >
                                     {{ f }}
                                 </button>
@@ -65,7 +65,7 @@
                                 <button 
                                     @click="scope = 'unified'"
                                     class="flex-1 py-3 rounded-xl text-xs font-black transition-all uppercase tracking-widest"
-                                    :class="scope === 'unified' ? 'bg-white dark:bg-slate-900 text-emerald-600 shadow-sm' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
+                                    :class="scope === 'unified' ? 'bg-white dark:bg-slate-900 text-emerald-600 ' : 'text-slate-400 hover:text-slate-500 dark:text-slate-400 dark:text-slate-400'"
                                 >
                                     Unified Matrix
                                 </button>
@@ -79,7 +79,7 @@
 
       <!-- Action Card -->
       <div class="lg:col-span-1">
-        <div class="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full flex flex-col shadow-2xl shadow-indigo-100 relative overflow-hidden">
+        <div class="bg-slate-900 rounded-[2.5rem] p-8 text-white h-full flex flex-col relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/10 to-transparent"></div>
             
             <div class="relative z-10 flex flex-col h-full">
@@ -105,7 +105,7 @@
                     <button 
                         @click="handleExport"
                         :disabled="!selectedScheduleId || loading"
-                        class="w-full py-5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 disabled:hover:bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs"
+                        class="w-full py-5 bg-indigo-600 hover:bg-indigo-700 disabled:opacity-30 disabled:hover:bg-indigo-600 text-white font-black rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs"
                     >
                         <span v-if="loading" class="loading loading-spinner loading-xs text-white"></span>
                         {{ loading ? 'Generating...' : 'Start Binary Export' }}

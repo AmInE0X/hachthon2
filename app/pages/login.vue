@@ -39,7 +39,7 @@
       <button 
         type="submit" 
         :disabled="loading"
-        class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs"
+        class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all active:scale-95 flex items-center justify-center gap-3 uppercase tracking-widest text-xs"
       >
         <span v-if="loading" class="loading loading-spinner loading-xs text-white"></span>
         Initialize Session

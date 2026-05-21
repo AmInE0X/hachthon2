@@ -46,7 +46,7 @@
       </div>
 
       <div class="flex items-center gap-4">
-        <button @click="navigateTo('/admin')" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white hover:bg-slate-800 transition-colors shadow-lg">
+        <button @click="navigateTo('/admin')" class="w-10 h-10 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-center text-white hover:bg-slate-800 transition-colors">
              <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
         </button>
       </div>
@@ -103,7 +103,7 @@
                    <div 
                       v-for="(session, sIdx) in getSessionsFor(day, slot.id)" 
                       :key="session.id"
-                      class="staggered-entrance flex-1 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-white/40 rounded-2xl p-4 shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(79,70,229,0.15)] hover:border-indigo-300 transition-all transform hover:-translate-y-1 group/card cursor-pointer flex flex-col justify-between overflow-hidden relative"
+                      class="staggered-entrance flex-1 bg-white dark:bg-slate-900/60 backdrop-blur-xl border border-white/40 rounded-2xl p-4 hover:border-indigo-300 transition-all transform hover:-translate-y-1 group/card cursor-pointer flex flex-col justify-between overflow-hidden relative"
                       :style="{ animationDelay: `${(sIdx + slot.slot_index) * 0.05}s` }"
                    >
                         <!-- Type Indicator Background -->

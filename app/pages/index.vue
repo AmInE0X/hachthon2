@@ -25,7 +25,7 @@
                     </p>
                     <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
                         <button @click="navigateTo('/admin')"
-                            class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-500/20 transition-all active:scale-95 uppercase tracking-widest text-xs">
+                            class="px-8 py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all active:scale-95 uppercase tracking-widest text-xs">
                             Launch Command Center
                         </button>
                         <button @click="navigateTo('/ai-assistant')"
@@ -37,7 +37,7 @@
 
                 <div class="hidden xl:block relative">
                     <div
-                        class="w-96 h-96 border border-slate-800 rounded-[3rem] rotate-12 flex items-center justify-center p-8 bg-slate-900 shadow-2xl">
+                        class="w-96 h-96 border border-slate-800 rounded-[3rem] rotate-12 flex items-center justify-center p-8 bg-slate-900">
                         <div
                             class="w-full h-full border border-indigo-500/20 rounded-[2rem] flex flex-col items-center justify-center text-indigo-500/30 gap-4">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-20 h-20" viewBox="0 0 24 24" fill="none"
@@ -54,10 +54,10 @@
         <!-- Snapshot Grid -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
             <div v-for="card in snapshots" :key="card.title"
-                class="group bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm hover:shadow-xl hover:-translate-y-1 transition-all duration-500 cursor-pointer"
+                class="group bg-white dark:bg-slate-900 p-8 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 hover:-translate-y-1 transition-all duration-500 cursor-pointer"
                 @click="navigateTo(card.path)">
                 <div :class="card.color"
-                    class="w-14 h-14 rounded-2xl flex items-center justify-center mb-8 shadow-inner group-hover:scale-110 transition-transform">
+                    class="w-14 h-14 rounded-2xl flex items-center justify-center mb-8 group-hover:scale-110 transition-transform">
                     <div v-html="card.icon" class="w-7 h-7"></div>
                 </div>
                 <h3 class="text-xl font-black text-slate-800 dark:text-white dark:text-white tracking-tight mb-2">{{
@@ -86,7 +86,7 @@
             <!-- Live Metrics (Takes up 1 col) -->
             <div class="flex flex-col gap-4">
                 <div
-                    class="bg-indigo-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl shadow-indigo-200">
+                    class="bg-indigo-600 rounded-[2.5rem] p-8 text-white relative overflow-hidden">
                     <div
                         class="absolute -right-10 -bottom-10 w-40 h-40 bg-indigo-50 dark:bg-slate-8000 rounded-full blur-2xl">
                     </div>
@@ -99,7 +99,7 @@
                 </div>
 
                 <div
-                    class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex-1 flex flex-col justify-between">
+                    class="bg-white dark:bg-slate-900 rounded-[2.5rem] p-8 border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex-1 flex flex-col justify-between">
                     <div>
                         <span class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-[0.2em]">Matrix
                             Integrity</span>

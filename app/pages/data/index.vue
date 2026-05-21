@@ -9,13 +9,13 @@
     </div>
 
     <!-- Mode Selector (Tabs) -->
-    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 inline-flex gap-1 overflow-x-auto max-w-full">
+    <div class="bg-white dark:bg-slate-900 p-2 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 inline-flex gap-1 overflow-x-auto max-w-full">
       <button 
         v-for="mode in modes" 
         :key="mode.id"
         @click="activeMode = mode.id"
         class="px-6 py-2.5 rounded-xl font-bold text-sm transition-all flex items-center gap-2 whitespace-nowrap"
-        :class="activeMode === mode.id ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-100' : 'text-slate-500 dark:text-slate-400 dark:text-slate-400 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800'"
+        :class="activeMode === mode.id ? 'bg-indigo-600 text-white ' : 'text-slate-500 dark:text-slate-400 dark:text-slate-400 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800'"
       >
         <div v-html="mode.icon" class="w-4 h-4"></div>
         {{ mode.label }}
@@ -25,7 +25,7 @@
     <!-- Main Content Area -->
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       <!-- Form Card -->
-      <div class="lg:col-span-12 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8">
+      <div class="lg:col-span-12 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8">
         <div class="flex items-center gap-4 mb-8">
           <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600">
              <div v-html="getActiveModeIcon" class="w-6 h-6"></div>
@@ -54,7 +54,7 @@
           </div>
 
           <div class="md:col-span-2 pt-4">
-            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
                {{ loading ? 'SAVING...' : 'REGISTER FACULTY' }}
             </button>
@@ -82,7 +82,7 @@
           </div>
 
           <div class="md:col-span-2 pt-4">
-            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 transition-all flex items-center justify-center gap-2">
+            <button type="submit" :disabled="loading" class="w-full py-4 bg-indigo-600 hover:bg-indigo-700 text-white font-black rounded-2xl transition-all flex items-center justify-center gap-2">
                <span v-if="loading" class="loading loading-spinner loading-xs"></span>
                {{ loading ? 'SAVING...' : 'REGISTER LEVEL' }}
             </button>

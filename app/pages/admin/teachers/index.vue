@@ -7,7 +7,7 @@
         <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1">Manage professor workloads, departmental assignments, and constraints.</p>
       </div>
       <div class="flex items-center gap-3">
-        <button @click="navigateTo('/data')" class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-md rounded-lg font-bold">
+        <button @click="navigateTo('/data')" class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 rounded-lg font-bold">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
           Manage Faculty
         </button>
@@ -41,19 +41,19 @@
     </div>
 
     <!-- Empty State -->
-    <div v-else-if="filteredTeachers.length === 0" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm text-slate-400">
+    <div v-else-if="filteredTeachers.length === 0" class="flex flex-col items-center justify-center py-20 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 text-slate-400">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-16 h-16 opacity-10 mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" /></svg>
         <p class="font-bold uppercase tracking-widest text-sm">No faculty members matched your criteria</p>
     </div>
 
     <!-- Faculty Grid -->
     <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-      <div v-for="teacher in filteredTeachers" :key="teacher.id" class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 dark:border-slate-700 shadow-sm hover:shadow-xl hover:border-indigo-100 transition-all overflow-hidden flex flex-col">
+      <div v-for="teacher in filteredTeachers" :key="teacher.id" class="group bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 dark:border-slate-700 hover:border-indigo-100 transition-all overflow-hidden flex flex-col">
         <div class="p-6 flex-1">
           <!-- Card Header -->
           <div class="flex items-start justify-between mb-6">
             <div class="flex items-center gap-4">
-              <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 font-black text-xl shadow-inner group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
+              <div class="w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 font-black text-xl group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-300">
                 {{ getInitials(teacher.full_name) }}
               </div>
               <div>
@@ -82,7 +82,7 @@
               <span v-if="calculateHours(teacher) > teacher.max_hours_per_week" class="text-[0.55rem] font-black bg-red-50 dark:bg-slate-800 text-red-600 px-2 py-0.5 rounded uppercase tracking-widest border border-red-100 animate-pulse">OVERLOAD</span>
               <span v-else class="text-[0.55rem] font-black bg-emerald-50 dark:bg-slate-800 text-emerald-600 px-2 py-0.5 rounded uppercase tracking-widest border border-emerald-100">HEALTHY</span>
             </div>
-            <div class="h-2 w-full bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-full overflow-hidden shadow-inner">
+            <div class="h-2 w-full bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-full overflow-hidden">
                <div 
                  class="h-full transition-all duration-1000" 
                  :class="getLoadBg(teacher)"
@@ -276,9 +276,9 @@ const getLoadColor = (teacher: any) => {
 
 const getLoadBg = (teacher: any) => {
   const hours = calculateHours(teacher)
-  if (hours > teacher.max_hours_per_week) return 'bg-red-50 dark:bg-slate-8000 shadow-[0_0_10px_rgba(239,68,68,0.5)]'
+  if (hours > teacher.max_hours_per_week) return 'bg-red-50 dark:bg-slate-8000 '
   if (hours > teacher.max_hours_per_week * 0.8) return 'bg-amber-400'
-  return 'bg-indigo-600 shadow-[0_0_10px_rgba(79,70,229,0.3)]'
+  return 'bg-indigo-600 '
 }
 
 const getUnavailableSlots = (teacherId: string) => {

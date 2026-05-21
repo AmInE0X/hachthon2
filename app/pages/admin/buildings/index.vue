@@ -7,7 +7,7 @@
         <h1 class="text-4xl font-black text-slate-900 dark:text-white tracking-tight lowercase first-letter:uppercase font-heading">Campus <span class="text-indigo-600">Infrastructure</span></h1>
         <p class="text-sm text-slate-500 dark:text-slate-400 dark:text-slate-400 mt-1 font-medium">Manage physical assets, room distribution, and laboratory capacity.</p>
       </div>
-      <button class="h-12 bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-xl shadow-indigo-100 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center" @click="openModal">
+      <button class="h-12 bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 rounded-2xl font-black text-[0.65rem] uppercase tracking-widest transition-all active:scale-95 flex items-center" @click="openModal">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
         Register Building
       </button>
@@ -15,7 +15,7 @@
 
     <!-- Stats Matrix -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 font-black text-xs">B</div>
         <div>
           <p class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Total Buildings</p>
@@ -24,7 +24,7 @@
           </div>
         </div>
       </div>
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-slate-800 flex items-center justify-center text-emerald-600 font-black text-xs">R</div>
         <div>
           <p class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Active Rooms</p>
@@ -33,7 +33,7 @@
           </div>
         </div>
       </div>
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600 font-black text-xs">C</div>
         <div>
           <p class="text-[0.6rem] font-bold text-slate-400 uppercase tracking-widest mb-1">Global Capacity</p>
@@ -45,7 +45,7 @@
     </div>
 
     <!-- Inventory Table -->
-    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm overflow-hidden min-h-[500px]">
+    <div class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 overflow-hidden min-h-[500px]">
       <table class="w-full border-collapse">
         <thead class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 text-slate-400 text-[0.6rem] font-black uppercase tracking-[0.2em]">
           <tr>
@@ -60,7 +60,7 @@
             <td class="px-10 py-8 relative">
               <div class="absolute left-0 top-0 bottom-0 w-1.5 bg-indigo-600 scale-y-0 group-hover:scale-y-100 transition-transform"></div>
               <div class="flex items-center gap-4">
-                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase font-black text-xs shadow-inner">
+                <div class="w-12 h-12 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-slate-500 dark:text-slate-400 dark:text-slate-400 uppercase font-black text-xs">
                    {{ b.name.slice(0, 2) }}
                 </div>
                 <div>
@@ -86,7 +86,7 @@
             </td>
             <td class="px-10 py-8 text-right">
               <div class="flex justify-end gap-3 opacity-0 group-hover:opacity-100 transition-all translate-x-4 group-hover:translate-x-0">
-                 <button @click="deleteBuilding(b.id)" class="bg-red-50 dark:bg-slate-800 text-red-600 w-10 h-10 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all shadow-sm">
+                 <button @click="deleteBuilding(b.id)" class="bg-red-50 dark:bg-slate-800 text-red-600 w-10 h-10 rounded-xl flex items-center justify-center hover:bg-red-600 hover:text-white transition-all">
                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
                  </button>
               </div>
@@ -98,7 +98,7 @@
 
     <!-- Neural Asset Modal -->
     <dialog id="building_modal" class="modal">
-      <div class="modal-box bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 max-w-md shadow-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800">
+      <div class="modal-box bg-white dark:bg-slate-900 rounded-[2.5rem] p-10 max-w-md border border-slate-100 dark:border-slate-800 dark:border-slate-800">
         <h3 class="font-black text-3xl text-slate-800 dark:text-white dark:text-white tracking-tight mb-2 uppercase italic">New Identity</h3>
         <p class="text-[0.65rem] font-black text-slate-300 uppercase tracking-[0.3em] mb-10 block">Register Physical Infrastructure Node</p>
         
@@ -114,7 +114,7 @@
 
           <div class="pt-6 flex gap-3">
             <button type="button" @click="closeModal" class="flex-1 py-5 bg-slate-100 dark:bg-slate-800 text-slate-400 font-black rounded-2xl hover:bg-slate-200 transition-all uppercase text-[0.65rem] tracking-[0.2em]">Discard</button>
-            <button type="submit" :disabled="saving" class="flex-[1.5] py-5 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all uppercase text-[0.65rem] tracking-[0.2em]">
+            <button type="submit" :disabled="saving" class="flex-[1.5] py-5 bg-indigo-600 text-white font-black rounded-2xl hover:bg-indigo-700 transition-all uppercase text-[0.65rem] tracking-[0.2em]">
                {{ saving ? 'Syncing...' : 'Establish Node' }}
             </button>
           </div>

@@ -12,7 +12,7 @@
           v-if="hasChanges"
           @click="saveAllAssignments" 
           :disabled="saving"
-          class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest shadow-xl shadow-indigo-100 transition-all scale-up"
+          class="flex items-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white px-6 py-3 rounded-2xl font-black text-xs uppercase tracking-widest transition-all scale-up"
         >
            <span v-if="saving" class="loading loading-spinner loading-xs"></span>
            {{ saving ? 'Synchronizing...' : 'Save Matrix Changes' }}
@@ -25,7 +25,7 @@
     </div>
 
     <!-- Filters -->
-    <div class="flex flex-wrap gap-4 items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm">
+    <div class="flex flex-wrap gap-4 items-center bg-white dark:bg-slate-900 p-4 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800">
       <div class="flex-1 min-w-[200px]">
         <label class="text-[0.6rem] font-black text-slate-400 uppercase tracking-widest block mb-2 ml-1">Filter by Department</label>
         <select v-model="selectedDept" class="w-full px-4 py-2.5 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 border border-slate-100 dark:border-slate-800 dark:border-slate-800 rounded-xl font-bold text-slate-900 dark:text-white text-sm focus:ring-4 focus:ring-indigo-50 outline-none">
@@ -48,11 +48,11 @@
         <p class="font-bold text-slate-400 uppercase tracking-widest text-xs">Fetching Curriculum Nodes...</p>
     </div>
 
-    <div v-else class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 shadow-sm overflow-x-auto min-h-[500px]">
+    <div v-else class="bg-white dark:bg-slate-900 rounded-[2.5rem] border border-slate-100 dark:border-slate-800 dark:border-slate-800 overflow-x-auto min-h-[500px]">
       <table class="w-full border-collapse">
         <thead class="bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 text-slate-400 text-[0.6rem] font-black uppercase tracking-[0.2em]">
           <tr>
-            <th class="px-8 py-5 text-left border-none sticky left-0 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-20 shadow-[2px_0_5px_rgba(0,0,0,0.02)] min-w-[300px]">Course Identification</th>
+            <th class="px-8 py-5 text-left border-none sticky left-0 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-20 min-w-[300px]">Course Identification</th>
             <th v-for="group in filteredGroups" :key="group.id" class="px-6 py-5 text-center border-none min-w-[250px]">
                <span class="block text-slate-800 dark:text-white dark:text-white">{{ group.name }}</span>
                <span class="text-[0.55rem] font-medium text-slate-400 normal-case tracking-normal">Group ID: {{ group.id.substring(0,8) }}</span>
@@ -61,7 +61,7 @@
         </thead>
         <tbody>
           <tr v-for="course in filteredCourses" :key="course.id" class="border-t border-slate-50 hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800/50 transition-all group">
-            <td class="px-8 py-6 sticky left-0 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-10 shadow-[2px_0_5px_rgba(0,0,0,0.02)]">
+            <td class="px-8 py-6 sticky left-0 bg-white dark:bg-slate-900 group-hover:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 z-10">
               <div class="flex items-center gap-4">
                 <div class="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600 font-black text-[0.65rem] shrink-0">
                    {{ course.code }}

@@ -15,7 +15,7 @@
         </p>
       </div>
       <div class="flex items-center gap-3">
-        <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6 shadow-md" @click="navigateTo('/timetable')">
+        <button class="btn bg-indigo-600 hover:bg-indigo-700 text-white border-none gap-2 px-6" @click="navigateTo('/timetable')">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
           Generate Schedule
         </button>
@@ -24,7 +24,7 @@
 
     <!-- Top Stats Grid -->
     <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-slate-800 flex items-center justify-center text-indigo-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </div>
@@ -36,7 +36,7 @@
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-blue-50 dark:bg-slate-800 flex items-center justify-center text-blue-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 14c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4z"/><path d="M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2"/></svg>
         </div>
@@ -48,7 +48,7 @@
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-xl bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 flex items-center justify-center text-slate-600 dark:text-slate-300 dark:text-slate-300">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
         </div>
@@ -60,7 +60,7 @@
         </div>
       </div>
 
-      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl shadow-sm border-l-4 border-l-emerald-400 border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
+      <div class="bg-white dark:bg-slate-900 p-6 rounded-2xl border-l-4 border-l-emerald-400 border border-slate-100 dark:border-slate-800 dark:border-slate-800 flex items-center gap-4">
         <div class="w-12 h-12 rounded-full bg-emerald-50 dark:bg-slate-800 flex items-center justify-center text-emerald-600">
           <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>
         </div>
@@ -77,7 +77,7 @@
     <!-- Main Analytics Section -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
       <!-- Room Occupancy Chart -->
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
         <div class="flex items-center justify-between mb-8">
           <div>
             <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Room Occupancy</h3>
@@ -100,7 +100,7 @@
             <div class="h-3 bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 rounded-full overflow-hidden">
               <div 
                 class="h-full rounded-full transition-all duration-1000" 
-                :class="room.occupancy > 90 ? 'bg-red-50 dark:bg-slate-8000 shadow-lg shadow-red-100' : 'bg-indigo-600'"
+                :class="room.occupancy > 90 ? 'bg-red-50 dark:bg-slate-8000 ' : 'bg-indigo-600'"
                 :style="{ width: room.occupancy + '%' }"
               ></div>
             </div>
@@ -116,7 +116,7 @@
       </div>
 
       <!-- Teacher Workload Analytics -->
-      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 min-h-[400px]">
         <div class="flex items-center justify-between mb-8">
           <div>
             <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Teacher Workload</h3>
@@ -157,7 +157,7 @@
       </div>
 
       <!-- Conflict Summary -->
-      <div class="lg:col-span-1 bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 flex flex-col items-center min-h-[400px]">
+      <div class="lg:col-span-1 bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 flex flex-col items-center min-h-[400px]">
         <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white self-start">Conflict Audit</h3>
         
         <div class="relative w-48 h-48 my-8 flex items-center justify-center">
@@ -212,11 +212,11 @@
 
     <!-- Activity -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 pb-12">
-      <div class="bg-white dark:bg-slate-900 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 space-y-8">
+      <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-100 dark:border-slate-800 dark:border-slate-800 p-8 space-y-8">
         <h3 class="text-xl font-bold text-slate-800 dark:text-white dark:text-white">Recent Pulse</h3>
         <div class="space-y-8 relative before:absolute before:inset-0 before:left-5 before:w-0.5 before:bg-slate-50 dark:bg-slate-800 dark:bg-slate-800 before:h-full">
            <div v-for="act in activity" :key="act.id" class="relative flex gap-6 group">
-              <div class="w-10 h-10 shrink-0 rounded-full text-white flex items-center justify-center z-10 shadow-lg" :class="act.color">
+              <div class="w-10 h-10 shrink-0 rounded-full text-white flex items-center justify-center z-10" :class="act.color">
                  <div v-html="act.icon" class="w-5 h-5"></div>
               </div>
               <div>
